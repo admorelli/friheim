@@ -55,6 +55,8 @@ podman compose -p friheim-storm --env-file .env.storm -f docker-compose.storm.ym
 ```
 
 The realm database init also applies the panel/Argon2id schema
-(`friheim-api/db/panel-schema.sql`, sibling checkout) so ticket-only
-login works the same as Pure. Registration stays closed
+(`docker/realm-init/05-panel-schema.sql`, copied from friheim-api) so ticket-only
+login works the same as Pure. Inter-server passwords must stay at 16 characters: longer values are
+refused by the login-server char authentication (verified locally).
+Registration stays closed
 (`new_account: no`, `friheim_ticket_only: yes`).
