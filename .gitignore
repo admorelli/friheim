@@ -1,0 +1,17 @@
+.env
+*.grf
+data.grf
+rdata.grf
+game-data/
+client/target/
+launcher/target/
+server/login-server
+server/char-server
+server/map-server
+server/web-server
+server/log/
+server/conf/import/
+client/
+server/
+launcher/
+tools/

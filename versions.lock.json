@@ -1,0 +1,61 @@
+{
+  "friheim": "0.1.0-dev",
+  "packetver": 20220406,
+  "components": {
+    "client": {
+      "repo": "https://github.com/admorelli/friheim-client",
+      "branch": "main",
+      "commit": "6cbc0d3d6fff204d3111d9eea171848ffdadcbcf",
+      "rust_toolchain": "nightly-2026-02-01"
+    },
+    "server": {
+      "repo": "https://github.com/admorelli/friheim-server",
+      "branch": "rustnarok",
+      "commit": "bcd27aecd4794f733cc74b445bd2a52115dcbea8"
+    },
+    "launcher": {
+      "repo": "https://github.com/admorelli/friheim-launcher",
+      "branch": "master",
+      "commit": "21a548277189fecf1c24f61565337158c4ab19a9"
+    },
+    "translation": {
+      "repo": "https://github.com/admorelli/friheim-translation",
+      "branch": "master",
+      "commit": "0684eddba47f87f6c77a14c25416e86a35d30461"
+    },
+    "tools": {
+      "repo": "https://github.com/admorelli/friheim-tools",
+      "branch": "develop",
+      "commit": "175557343a589b4c0b93af19ab3e02d96eb7c803"
+    },
+    "ui_sdk": {
+      "repo": "https://github.com/admorelli/friheim-ui-sdk",
+      "branch": "main",
+      "commit": null,
+      "status": "architecture TODO"
+    },
+    "market_ui": {
+      "repo": "https://github.com/admorelli/friheim-market-ui",
+      "branch": "main",
+      "commit": null,
+      "status": "architecture TODO"
+    },
+    "assets": {
+      "repo": "https://github.com/admorelli/friheim-assets",
+      "branch": "main",
+      "commit": null,
+      "status": "initial publication pending"
+    }
+  },
+  "runtime": {
+    "mariadb_image": "docker.io/library/mariadb:11.4",
+    "mariadb_digest": "sha256:2d8656065c956480df99c4ffb304ecf7e351195bff5b46ab8aefaad644dd36dd"
+  },
+  "game_data": {
+    "distribution": "player-supplied official kRO/iRO data; never committed to Friheim repositories",
+    "expected_source": null,
+    "expected_data_grf_sha256": null,
+    "expected_data_grf_size": null,
+    "status": "to lock after first verified official download/install"
+  }
+}

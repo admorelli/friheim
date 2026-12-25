@@ -35,11 +35,14 @@ Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (M
 |---|---|---|---|
 | Client | [admorelli/friheim-client](https://github.com/admorelli/friheim-client) | `main` | Native Rust client |
 | Server | [admorelli/friheim-server](https://github.com/admorelli/friheim-server) | `rustnarok` | rAthena compatible with the client, PACKETVER 20220406 |
-| Launcher | [admorelli/friheim-launcher](https://github.com/admorelli/friheim-launcher) | `main` | Cross-platform patcher/launcher base |
-| Translation | [admorelli/friheim-translation](https://github.com/admorelli/friheim-translation) | `main` | English translation for kRO Renewal |
-| Tools | [admorelli/friheim-tools](https://github.com/admorelli/friheim-tools) | `main` | GRF/SPR/ACT tools |
+| Launcher | [admorelli/friheim-launcher](https://github.com/admorelli/friheim-launcher) | `master` | Cross-platform patcher/launcher base |
+| Translation | [admorelli/friheim-translation](https://github.com/admorelli/friheim-translation) | `master` | English translation for kRO Renewal |
+| Tools | [admorelli/friheim-tools](https://github.com/admorelli/friheim-tools) | `develop` | GRF/SPR/ACT tools |
 | UI SDK | [admorelli/friheim-ui-sdk](https://github.com/admorelli/friheim-ui-sdk) | `main` | Plugin SDK — architecture TODO |
 | Market UI | [admorelli/friheim-market-ui](https://github.com/admorelli/friheim-market-ui) | `main` | Auction House UI plugin — architecture TODO |
+| Assets | [admorelli/friheim-assets](https://github.com/admorelli/friheim-assets) | `main` | Friheim-owned branding, config templates and patches; no Gravity data |
+
+Component versions are locked in [versions.lock.json](versions.lock.json). Game data is player-supplied and never committed; its official source and `data.grf` hash will be locked after the first verified install.
 
 Clone everything locally:
 

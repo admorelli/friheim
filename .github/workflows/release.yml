@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example v0.1.0"
+        required: false
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=v0.1.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Clone server source
+        shell: bash
+        run: |
+          git clone --depth 1 --branch rustnarok https://github.com/admorelli/friheim-server.git server
+          echo "SERVER_COMMIT=$(git -C server rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.server
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/friheim-server:${{ steps.version.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/friheim-server:latest
+
+      - name: Create release bundle
+        shell: bash
+        run: |
+          mkdir -p dist/friheim-server
+          cp README.md TODO.md docker-compose.yml .env.example dist/friheim-server/
+          cp -r docker docs scripts assets dist/friheim-server/
+          tar -czf "dist/friheim-server-${{ steps.version.outputs.version }}.tar.gz" -C dist friheim-server
+          sha256sum dist/*.tar.gz > dist/SHA256SUMS.txt
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          cat > dist/release-notes.md <<EOF
+          ## Friheim — Midgard Pure ${{ steps.version.outputs.version }}
+
+          Early public development release.
+
+          ### Included
+
+          - Docker server bundle with Compose, entrypoint and documentation
+          - Linux server image: \`ghcr.io/${{ github.repository_owner }}/friheim-server:${{ steps.version.outputs.version }}\`
+          - Setup script for client, server, launcher, translation and tools
+
+          ### Components
+
+          - Server: admorelli/friheim-server \`rustnarok\` at \`${SERVER_COMMIT}\`
+          - Client: admorelli/friheim-client \`main\`
+          - Launcher: admorelli/friheim-launcher \`main\`
+
+          ### Run
+
+          \`\`\`bash
+          tar -xzf friheim-server-${{ steps.version.outputs.version }}.tar.gz
+          cd friheim-server
+          ./scripts/setup.sh
+          cp .env.example .env
+          docker compose up --build -d
+          \`\`\`
+
+          Game assets are not included. The client needs player-supplied compatible game data.
+          EOF
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          args=()
+          if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "${{ steps.version.outputs.version }}" \
+            dist/*.tar.gz dist/SHA256SUMS.txt \
+            --title "Friheim — Midgard Pure ${{ steps.version.outputs.version }}" \
+            --notes-file dist/release-notes.md \
+            "${args[@]}" || \
+          gh release upload "${{ steps.version.outputs.version }}" \
+            dist/*.tar.gz dist/SHA256SUMS.txt --clobber
