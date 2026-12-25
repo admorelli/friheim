@@ -1,0 +1,25 @@
+FROM docker.io/library/ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV CARGO_HOME=/tmp/cargo
+ENV RUSTUP_HOME=/tmp/rustup
+ENV PATH=/tmp/cargo/bin:$PATH
+
+RUN apt-get update -qq \
+    && apt-get install -y -qq \
+        libssl-dev \
+        libglib2.0-dev \
+        libpango1.0-dev \
+        libgtk-3-dev \
+        libsoup-3.0-dev \
+        libwebkit2gtk-4.1-dev \
+        build-essential \
+        pkg-config \
+        curl \
+        ca-certificates \
+        file \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+
+WORKDIR /src

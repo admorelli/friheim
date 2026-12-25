@@ -1,50 +1,47 @@
 {
   "friheim": "0.1.0-dev",
-  "packetver": 20220406,
+  "packetver": 20250402,
   "components": {
     "client": {
       "repo": "https://github.com/admorelli/friheim-client",
       "branch": "main",
-      "commit": "2713fefb5b261974e345b304919f7d4bdb4d0eb7",
+      "commit": "04704fbaadc5a245fc31708bdcffdd66a04da52f",
       "rust_toolchain": "nightly-2026-02-01"
     },
     "server": {
       "repo": "https://github.com/admorelli/friheim-server",
       "branch": "rustnarok",
-      "commit": "bcd27aecd4794f733cc74b445bd2a52115dcbea8"
+      "commit": "3124da692cc65e6fff80b39feac51a60197d4509"
     },
     "launcher": {
       "repo": "https://github.com/admorelli/friheim-launcher",
       "branch": "master",
-      "commit": "21a548277189fecf1c24f61565337158c4ab19a9"
+      "commit": "62218c6588e592fb8c1caefecfef4a02ac330199"
     },
     "translation": {
       "repo": "https://github.com/admorelli/friheim-translation",
       "branch": "master",
-      "commit": "0684eddba47f87f6c77a14c25416e86a35d30461"
+      "commit": "df5d70601372d358f4779820b999cc82cac2b961"
     },
     "tools": {
       "repo": "https://github.com/admorelli/friheim-tools",
       "branch": "develop",
-      "commit": "175557343a589b4c0b93af19ab3e02d96eb7c803"
+      "commit": "d7e516cd506e6db224c8180b5787dd89ba1b9154"
     },
     "ui_sdk": {
       "repo": "https://github.com/admorelli/friheim-ui-sdk",
       "branch": "main",
-      "commit": null,
-      "status": "architecture TODO"
+      "commit": "600f2f1267635a7a955d8957f11ab961622446c2"
     },
     "market_ui": {
       "repo": "https://github.com/admorelli/friheim-market-ui",
       "branch": "main",
-      "commit": null,
-      "status": "architecture TODO"
+      "commit": "62339fa36f79cf2cdf6aff8d6416681b8f4130a8"
     },
     "assets": {
       "repo": "https://github.com/admorelli/friheim-assets",
       "branch": "main",
-      "commit": null,
-      "status": "initial publication pending"
+      "commit": "224c528e5035125ef7b31c74f473fa28d18dd7ae"
     }
   },
   "runtime": {
@@ -52,10 +49,46 @@
     "mariadb_digest": "sha256:2d8656065c956480df99c4ffb304ecf7e351195bff5b46ab8aefaad644dd36dd"
   },
   "game_data": {
-    "distribution": "player-supplied official kRO/iRO data; never committed to Friheim repositories",
-    "expected_source": null,
-    "expected_data_grf_sha256": null,
-    "expected_data_grf_size": null,
-    "status": "to lock after first verified official download/install"
+    "distribution": "player-supplied official iRO data; never committed to Friheim repositories and never hosted by Friheim",
+    "pinned_archive": {
+      "name": "iRO client Dec-25-2026 (iRO Wiki / WarpPortal)",
+      "version": "2026-12-25",
+      "packetver": 20250402,
+      "source": "https://irowiki.org/wiki/Clients_and_Patches",
+      "url": "https://clientbypass.irowiki.org/iRO-Client-Dec-25-2026.zip",
+      "archive_file": "iRO-Client-Dec-25-2026.zip",
+      "size": 4638411635,
+      "md5": "55ff7bd3109f689213a5d29d8e4df676",
+      "sha1": "b49bc0dd8e3e8a7ae49b21039966488fcd8993d6",
+      "sha256": "956c36e305265b2c4286397b9e49d95d10b481e198009a872df3ff74508dd5e4",
+      "manifest": "friheim-launcher/game-data-manifest.toml",
+      "verified": "2026-12-25 A/B + main pin swap on Allan PC: download, SHA-256, extraction, server/client/OpenKore tutorial"
+    },
+    "grf_files": [
+      {
+        "file": "data.grf",
+        "size": 4880805413,
+        "sha256": "d7dc67d09e8a9db0ccde68b93e86483dd03eb01d1405d1d779c41df6cfe75ba1",
+        "loaded": true,
+        "note": "GRF 0x300 Event Horizon, 324651 entries"
+      },
+      {
+        "file": "event.grf",
+        "size": 5101435,
+        "sha256": "828537b47a45e10aea33951ed84b7d35834dd485f6348437619c69c22ffadb6b",
+        "loaded": true,
+        "note": "seasonal overrides, DATA.INI priority 0; identical to previous pin"
+      }
+    ],
+    "data_ini": "[Data] 0=event.grf 1=data.grf (Friheim-generated; loose data/System overlay wins over archives)",
+    "expected_source": "iRO-Client-Dec-25-2026 (iRO Wiki mirror of official WarpPortal client)",
+    "expected_data_grf_sha256": "d7dc67d09e8a9db0ccde68b93e86483dd03eb01d1405d1d779c41df6cfe75ba1",
+    "previous_pin": {
+      "packetver": 20220406,
+      "name": "iRO archived client (archive.org global_ragnarok_clients)",
+      "version": "2023-10-13 (content Dec 2018)",
+      "data_grf_sha256": "3be17b1ac7f802c6be664362585045aeeddeeaca03d37f6f4a64f814f7fe4e26",
+      "note": "kept locally on Allan PC as game-data-2018/ for rollback; never committed"
+    }
   }
 }
