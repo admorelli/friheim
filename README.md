@@ -1,0 +1,101 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Friheim — Midgard Pure" width="920">
+</p>
+
+<p align="center">
+  <a href="https://github.com/admorelli/friheim/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/admorelli/friheim?include_prereleases&sort=semver"></a>
+  <a href="https://github.com/admorelli/friheim/actions"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/admorelli/friheim/release.yml?branch=main"></a>
+  <img alt="Docker" src="https://img.shields.io/badge/server-Docker%20Linux-2496ED">
+  <img alt="No pay to win" src="https://img.shields.io/badge/pay--to--win-none-success">
+</p>
+
+# Friheim — Midgard Pure
+
+A public, open development project for a Ragnarok Online server that aims to offer a **vanilla experience close to kRO**, with one deliberate difference: **no pay-to-win**.
+
+Cash-shop style credits are earned consistently through gameplay, distributed globally across content and weighted by difficulty. Payment is optional and is not a subscription. The design goal is simple: playing the game is the way to progress.
+
+Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (Mid, 6–20x) and **Storm** (High, 50–100x). The first server is **Midgard Pure**.
+
+> Status: early development. The server is packaged as a Docker image with Linux binaries; the native Rust client, launcher and tools are tracked as upstream repositories below.
+
+## Highlights
+
+- **Vanilla-first design** — close to kRO, frozen and audited rather than chasing every update blindly.
+- **No pay-to-win** — credits come from content, weighted by difficulty, with anti-abuse limits.
+- **Auction House instead of alt vending** — one storefront per account, offline sales and buy orders.
+- **Limited teleporter** — main cities, dungeon entrances and curated common fields, unlocked by discovery.
+- **Soft anti-abuse** — English-only exception form, multiple warnings, progressive temporary bans, permanent ban only for repeat abuse.
+- **Native Linux client path** — Rust client for Windows, macOS and Linux.
+- **Docker server delivery** — login, char, map and web servers compiled as Linux binaries in a container image.
+
+## Repositories
+
+| Component | Repository | Branch | Role |
+|---|---|---|---|
+| Client | [admorelli/friheim-client](https://github.com/admorelli/friheim-client) | `main` | Native Rust client |
+| Server | [admorelli/friheim-server](https://github.com/admorelli/friheim-server) | `rustnarok` | rAthena compatible with the client, PACKETVER 20220406 |
+| Launcher | [admorelli/friheim-launcher](https://github.com/admorelli/friheim-launcher) | `main` | Cross-platform patcher/launcher base |
+| Translation | [admorelli/friheim-translation](https://github.com/admorelli/friheim-translation) | `main` | English translation for kRO Renewal |
+| Tools | [admorelli/friheim-tools](https://github.com/admorelli/friheim-tools) | `main` | GRF/SPR/ACT tools |
+| UI SDK | [admorelli/friheim-ui-sdk](https://github.com/admorelli/friheim-ui-sdk) | `main` | Plugin SDK — architecture TODO |
+| Market UI | [admorelli/friheim-market-ui](https://github.com/admorelli/friheim-market-ui) | `main` | Auction House UI plugin — architecture TODO |
+
+Clone everything locally:
+
+```bash
+./scripts/setup.sh
+```
+
+## Run the server with Docker
+
+```bash
+./scripts/setup.sh
+cp .env.example .env
+# Edit .env: change passwords and PUBLIC_HOST
+docker compose up --build -d
+docker compose ps
+docker compose logs -f server
+```
+
+Ports: login `6900`, char `6121`, map `5121`, web `8888`.
+
+For local testing, keep `PUBLIC_HOST=127.0.0.1`. For other players, set `PUBLIC_HOST` to the public IP or hostname of the Docker host.
+
+Default credentials in `.env.example` are for local development only. Change them before any public exposure.
+
+## Client data
+
+The Rust client needs game data supplied by the player, such as a compatible official `data.grf` and optionally `data/`, `System/` and `BGM/`. Game assets are not included in this repository.
+
+Minimal `data/clientinfo.xml`:
+
+```xml
+<?xml version="1.0" encoding="euc-kr" ?>
+<clientinfo>
+  <connection>
+    <display>Friheim — Midgard Pure</display>
+    <address>127.0.0.1</address>
+    <port>6900</port>
+    <packetver>20220406</packetver>
+  </connection>
+</clientinfo>
+```
+
+## Releases
+
+Downloads, Docker image notes and changelogs live on the [Releases page](https://github.com/admorelli/friheim/releases).
+
+Release builds publish:
+
+- a server bundle with Docker Compose files and documentation;
+- a Linux server Docker image to GitHub Container Registry;
+- generated release notes with component commits.
+
+## Design
+
+See [docs/design.md](docs/design.md) for the current design notes and [TODO.md](TODO.md) for pending work and open decisions.
+
+## Disclaimer
+
+This is a fan-made development project. It is not affiliated with Gravity. No copyrighted game assets are distributed here.

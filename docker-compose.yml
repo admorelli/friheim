@@ -1,0 +1,51 @@
+services:
+  db:
+    image: docker.io/library/mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-ragnarok}
+      MARIADB_USER: ${DB_USER:-ragnarok}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-ragnarok}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-ragnarok}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./server/sql-files/main.sql:/docker-entrypoint-initdb.d/01-main.sql:ro
+      - ./server/sql-files/logs.sql:/docker-entrypoint-initdb.d/02-logs.sql:ro
+      - ./server/sql-files/web.sql:/docker-entrypoint-initdb.d/03-web.sql:ro
+      - ./server/sql-files/roulette_default_data.sql:/docker-entrypoint-initdb.d/04-roulette.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.server
+    image: friheim-server:dev
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-ragnarok}
+      DB_USER: ${DB_USER:-ragnarok}
+      DB_PASSWORD: ${DB_PASSWORD:-ragnarok}
+      PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1}
+      SERVER_NAME: ${SERVER_NAME:-Midgard Pure}
+      INTER_USER: ${INTER_USER:-s1}
+      INTER_PASSWORD: ${INTER_PASSWORD:-p1}
+    ports:
+      - "127.0.0.1:6900:6900"
+      - "127.0.0.1:6121:6121"
+      - "127.0.0.1:5121:5121"
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - server-logs:/opt/rathena/log
+
+volumes:
+  db-data:
+  server-logs:
