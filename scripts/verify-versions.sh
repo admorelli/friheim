@@ -14,7 +14,7 @@ check_commit() {
   echo "OK $dir $actual"
 }
 
-check_commit client 6cbc0d3d6fff204d3111d9eea171848ffdadcbcf
+check_commit client 2713fefb5b261974e345b304919f7d4bdb4d0eb7
 check_commit server bcd27aecd4794f733cc74b445bd2a52115dcbea8
 check_commit launcher 21a548277189fecf1c24f61565337158c4ab19a9
 check_commit tools/ROenglishRE 0684eddba47f87f6c77a14c25416e86a35d30461

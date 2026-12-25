@@ -20,6 +20,7 @@ Estado em 2026-12-25.
 - [x] clientinfo.xml local criado para 127.0.0.1:6900, PACKETVER 20220406
 - [x] Tradução inglesa Renewal ligada localmente em data/ + System/
 - [x] Script local run-client.sh preparado
+- [x] Packaging do cliente definido sem tar.gz: Linux Flatpak + AppImage, Windows zip, macOS dmg
 
 ## Falta para o primeiro login
 
