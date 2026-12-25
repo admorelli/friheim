@@ -66,8 +66,8 @@ jobs:
           mkdir -p dist/friheim-server
           cp README.md TODO.md docker-compose.yml .env.example dist/friheim-server/
           cp -r docker docs scripts assets dist/friheim-server/
-          tar -czf "dist/friheim-server-${{ steps.version.outputs.version }}.tar.gz" -C dist friheim-server
-          sha256sum dist/*.tar.gz > dist/SHA256SUMS.txt
+          cd dist && zip -r "friheim-server-${{ steps.version.outputs.version }}.zip" friheim-server && cd ..
+          sha256sum dist/*.zip > dist/SHA256SUMS.txt
 
       - name: Write release notes
         shell: bash
@@ -92,7 +92,7 @@ jobs:
           ### Run
 
           \`\`\`bash
-          tar -xzf friheim-server-${{ steps.version.outputs.version }}.tar.gz
+          unzip friheim-server-${{ steps.version.outputs.version }}.zip
           cd friheim-server
           ./scripts/setup.sh
           cp .env.example .env
@@ -112,9 +112,9 @@ jobs:
             args+=(--prerelease)
           fi
           gh release create "${{ steps.version.outputs.version }}" \
-            dist/*.tar.gz dist/SHA256SUMS.txt \
+            dist/*.zip dist/SHA256SUMS.txt \
             --title "Friheim — Midgard Pure ${{ steps.version.outputs.version }}" \
             --notes-file dist/release-notes.md \
             "${args[@]}" || \
           gh release upload "${{ steps.version.outputs.version }}" \
-            dist/*.tar.gz dist/SHA256SUMS.txt --clobber
+            dist/*.zip dist/SHA256SUMS.txt --clobber
