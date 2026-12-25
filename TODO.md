@@ -39,12 +39,20 @@ Updated: 2026-12-25
 
 ## Teleporter
 
-- [ ] Curate the list of main cities.
-- [ ] Curate dungeon entrances, without interiors, advanced floors or MVP rooms.
-- [ ] Curate common levelling fields.
-- [ ] Implement account-wide discovery unlock.
-- [ ] Define the zeny cost by distance/level.
-- [ ] Block shortcuts to WoE, instances, quest maps and unmet access requirements.
+- [x] Implemented 2026-12-25 (Allan asked where the agreed warper was):
+  Friheim Warper NPC in Prontera (162,181), Izlude (132,147) and
+  Izlude_a/c (197,208), all realms. 28 curated destinations: 10 main
+  cities, 8 levelling fields, 10 dungeon entrances (outside the
+  portal; no interiors/advanced floors/MVP rooms, no WoE castles,
+  instances or quest-locked maps). Account-wide discovery unlock via
+  OnPCLoadMapEvent + loadevent mapflags (#friheim_warp_unlock bitmask;
+  Prontera/Izlude always open), small zeny cost per trip (300-2000z).
+  Script: server npc/custom/friheim/warper.txt, loaded from
+  npc/scripts_custom.conf. Proven on the isolated AB stack with
+  OpenKore (separate account): Izlude->Prontera warp -500z, locked
+  cities shown as [locked], entering Geffen unlocked it account-wide.
+  Deployed image localhost/friheim-server:warper-20251225 on
+  Pure/Swift/Storm, map logs 0 errors.
 
 ## Design decisions still open
 

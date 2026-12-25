@@ -10,7 +10,7 @@ the visual identity, including the Auction House — and an honest answer to
 |---|---|---|
 | Website | **Ready** (public, static) | Astro, English-first, light/dark identity themes, GitHub Pages live at `admorelli.github.io/friheim-site`, 7 pages |
 | Intermediate API | **Ready for public read-only** | ASP.NET Core C# REST: `/healthz`, `/api/status`, `/api/news`, rate-limit, restricted CORS, OpenAPI, tests; DB isolated behind it, SELECT-only user, proven locally |
-| Registration | **Contract only** | `POST /api/register` validates and replies 501; manual accounts in the closed-testers phase |
+| Registration | **Local testers** | `POST /api/register` creates the global account without SSO in local mode (honeypot + rate limit, honest captcha placeholder, immediate sign-in); see docs/global-account.md |
 | Game accounts/characters | **Working in game** | rAthena `login`/`char` tables, login/char/map proven, tutorial gameplay proven via OpenKore on a separate test account |
 | rAthena web-server :8888 | **Running, not a panel** | Serves client-facing web features (emblems/configs); localhost-only; never expose it as the panel backend |
 | Legacy Auction House | **Foundation only** | `int_auction.cpp`, `auction` table, NPCs, escrow/mail; feature off by default, no client window, bid/buyout model — not the Friheim AH |

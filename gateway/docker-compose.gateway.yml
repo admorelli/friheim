@@ -1,0 +1,45 @@
+# Friheim TLS gateway: all game traffic passes through three
+# player-facing channel ports (login/char/map). Realm is selected
+# inside TLS; realm backend hosts/ports are gateway-only config and
+# realm login/char/map/database ports stay internal with no host
+# mappings.
+#
+# Before production use:
+# - mount a real gateway cert/key and API validation secret read-only;
+# - point FRIHEIM_GW_REALMS_JSON at unambiguous internal aliases;
+# - attach this service to each realm's internal network (aliases
+#   pure-server/swift-server/storm-server) and the API network;
+# - implement the API internal validate-game-ticket endpoint;
+# - publish 16901/16902/16903 publicly only at the production edge.
+#   The loopback bindings below are the safe local default.
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/friheim-gateway:dev
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      FRIHEIM_GW_HOST: 0.0.0.0
+      FRIHEIM_GW_LOGIN_PORT: 16901
+      FRIHEIM_GW_CHAR_PORT: 16902
+      FRIHEIM_GW_MAP_PORT: 16903
+      FRIHEIM_GW_CERT: /run/secrets/gateway-cert.pem
+      FRIHEIM_GW_KEY: /run/secrets/gateway-key.pem
+      FRIHEIM_GW_REALMS_JSON: >-
+        {"pure":{"host":"pure-server","login":6900,"char":6121,"map":5121},
+        "swift":{"host":"swift-server","login":26900,"char":26121,"map":25121},
+        "storm":{"host":"storm-server","login":36900,"char":36121,"map":35121}}
+      FRIHEIM_GW_VALIDATE_URL: https://api-internal/internal/gateway/validate-game-ticket
+      FRIHEIM_GW_VALIDATE_SECRET_FILE: /run/secrets/gateway-api-secret
+    volumes:
+      - ./secrets/gateway-cert.pem:/run/secrets/gateway-cert.pem:ro
+      - ./secrets/gateway-key.pem:/run/secrets/gateway-key.pem:ro
+      - ./secrets/gateway-api-secret:/run/secrets/gateway-api-secret:ro
+    ports:
+      - "127.0.0.1:16901:16901" # login gateway
+      - "127.0.0.1:16902:16902" # char gateway
+      - "127.0.0.1:16903:16903" # map gateway

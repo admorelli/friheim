@@ -1,11 +1,13 @@
-# Friheim TLS gateway prototype — Podman, rootless, stdlib Python only.
-# Production gateway is expected to be a small C# service sharing the API
-# auth stack; this image exists so the prototype runs the same way on
-# Allan's PC as the other Friheim containers.
+# Friheim TLS gateway: login/char/map channel ports, hidden
+# Pure/Swift/Storm realm backends. Podman rootless, stdlib Python only.
+# Cert/key, realm routes and API validation secret are runtime-only.
 FROM docker.io/library/python:3.13-alpine
 WORKDIR /app
 COPY --chmod=644 gateway.py /app/gateway.py
 USER nobody
-ENV FRIHEIM_GW_HOST=0.0.0.0 FRIHEIM_GW_PORT=16900
-EXPOSE 16900
+ENV FRIHEIM_GW_HOST=0.0.0.0 \
+    FRIHEIM_GW_LOGIN_PORT=16901 \
+    FRIHEIM_GW_CHAR_PORT=16902 \
+    FRIHEIM_GW_MAP_PORT=16903
+EXPOSE 16901 16902 16903
 ENTRYPOINT ["python3", "/app/gateway.py"]

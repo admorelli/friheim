@@ -93,6 +93,49 @@ nothing, plaintext to the gateway port rejected. Containerfile
 included for Podman on Allan's PC; not run there yet (no container
 daemon in the VM session), and not pushed.
 
+## All game traffic through gateway channel ports (Allan, 2026-12-25)
+
+Allan clarified at 18:06 WET: everything passes through the TLS
+gateway; login/char/map may have separate gateway ports, and the realm
+backend stays hidden. The gateway service therefore exposes three
+player-facing listeners — login `16901`, char `16902`, map `16903` by
+default — sharing one certificate/pin. The port supplies the channel.
+Inside TLS the client sends only `AUTH <realm> <credential>`; realm is
+not in DNS/SNI and no backend host or port is sent to the client.
+
+The launcher's realm selection is already bound to the game ticket,
+because the global API mints it only in the selected realm's database.
+On the login gateway port, the gateway asks the global API to validate
+and claim that realm ticket for one route without consuming it, then
+splices to that realm's hidden internal login backend; the
+login-server still consumes the ticket from the unchanged SSO packet.
+The gateway returns a two-minute route ticket bound to realm +
+account. Char and map reconnect to their gateway ports with that
+ticket, and the client ignores advertised char/map addresses.
+Cross-realm game/route tickets and explicit wrong-channel frames fail
+closed. Only the three gateway ports are player-facing game endpoints;
+realm login/char/map/web/database ports stay internal.
+
+Implemented in staging `gateway/`: three channel listeners, realm
+routing table, realm-bound local validator, production HTTP validator
+contract, Rust gateway-endpoint/frame shape, internal compose shape,
+and a nine-hidden-backend proof (3 realms × login/char/map) through
+untrusted relays, 44/44.
+
+Live on Allan's PC the same day: the global API gained
+`POST /internal/gateway/validate-game-ticket` (bearer secret from the
+environment, atomic `gateway_claimed_at` claim in the selected
+realm's database, ticket still consumed by that realm's
+login-server), and the gateway container runs on the three realm
+networks plus the web/API network, publishing only
+127.0.0.1:16901/16902/16903 locally. A disposable-account proof went
+register -> ticket -> gateway login (replay rejected) -> char ->
+make/select character -> map for Pure, Swift and Storm, ignoring the
+advertised char/map addresses; the account was deleted afterwards.
+The pin the client verifies is the SHA-256 of the gateway
+certificate DER (current + next during rotation), delivered by the
+launcher config today and the signed manifest in production.
+
 ## Remaining to production (exact list)
 
 1. Client: add `rustls` + pin verifier, gateway dial + AUTH frame

@@ -73,15 +73,54 @@ impl ServerCertVerifier for PinVerifier {
 
 pub type GatewayStream = StreamOwned<ClientConnection, TcpStream>;
 
-/// Connect to the gateway, authenticate one channel, return the
-/// spliced stream plus the session ticket (login channel only).
+/// Player-facing gateway endpoints. These are the only game addresses
+/// the launcher/client config carries; realm backend hosts and ports
+/// stay gateway-only and are never advertised to the client.
+#[derive(Debug, Clone)]
+pub struct GatewayEndpoints {
+    pub login: String,
+    pub char: String,
+    pub map: String,
+}
+
+impl GatewayEndpoints {
+    pub fn address(&self, channel: &str) -> io::Result<&str> {
+        match channel {
+            "login" => Ok(&self.login),
+            "char" => Ok(&self.char),
+            "map" => Ok(&self.map),
+            _ => Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "bad gateway channel",
+            )),
+        }
+    }
+}
+
+/// Connect to a channel gateway port, authenticate the selected realm,
+/// return the spliced stream plus the route ticket (login only). The
+/// port supplies login/char/map, so the AUTH frame carries only realm
+/// and credential inside TLS. Char/map reuse the route ticket and
+/// ignore advertised backend addresses.
 pub fn connect_gateway(
     addr: &str,
     server_name: &str,
     pins_hex: &[&str],
+    realm: &str,
     channel: &str,
     credential: &str,
 ) -> io::Result<(GatewayStream, Option<String>)> {
+    if realm.is_empty()
+        || !realm
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || !matches!(channel, "login" | "char" | "map")
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "bad gateway realm or channel",
+        ));
+    }
     let pins = pins_hex
         .iter()
         .map(|h| {
@@ -108,7 +147,7 @@ pub fn connect_gateway(
     let sock = TcpStream::connect(addr)?;
     let mut stream = StreamOwned::new(conn, sock);
 
-    stream.write_all(format!("AUTH {channel} {credential}\n").as_bytes())?;
+    stream.write_all(format!("AUTH {realm} {credential}\n").as_bytes())?;
     let mut line = Vec::new();
     let mut byte = [0u8; 1];
     while !line.ends_with(b"\n") && line.len() < 512 {
@@ -131,12 +170,15 @@ pub fn connect_gateway(
 }
 
 fn main() {
-    // Smoke entry: FRIHEIM_GW_ADDR, FRIHEIM_GW_PIN, FRIHEIM_GW_TOKEN.
-    let addr = std::env::var("FRIHEIM_GW_ADDR").unwrap_or_else(|_| "127.0.0.1:16900".into());
+    // Smoke entry: FRIHEIM_GW_LOGIN_ADDR, FRIHEIM_GW_PIN,
+    // FRIHEIM_GW_TOKEN, FRIHEIM_GW_REALM (pure|swift|storm).
+    let addr = std::env::var("FRIHEIM_GW_LOGIN_ADDR")
+        .unwrap_or_else(|_| "127.0.0.1:16901".into());
     let pin = std::env::var("FRIHEIM_GW_PIN").expect("FRIHEIM_GW_PIN");
     let token = std::env::var("FRIHEIM_GW_TOKEN").expect("FRIHEIM_GW_TOKEN");
+    let realm = std::env::var("FRIHEIM_GW_REALM").unwrap_or_else(|_| "pure".into());
     let (mut stream, ticket) =
-        connect_gateway(&addr, "gateway.friheim.invalid", &[&pin], "login", &token)
+        connect_gateway(&addr, "gateway.friheim.invalid", &[&pin], &realm, "login", &token)
             .expect("gateway login");
     println!("gateway login OK, ticket issued: {}", ticket.is_some());
     // Send a harmless probe packet; rAthena will drop/close on garbage,

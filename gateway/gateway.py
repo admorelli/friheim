@@ -1,68 +1,237 @@
 #!/usr/bin/env python3
-"""Friheim TLS gateway prototype (stdlib only).
+"""Friheim TLS gateway with realm routing (stdlib only).
 
-Sits in front of the rAthena login/char/map ports, which stay on the
-internal network. Clients open TLS 1.3 to the gateway, present a short
-single-use launcher token on the login channel, and get a short-lived
-session ticket for the char/map channels. The game password never
-reaches the client or the gateway: the launcher authenticates against
-the API over HTTPS (Argon2id server-side) and only the token travels.
+One gateway service fronts every realm on three TLS listeners, one
+per game channel (login/char/map). The launcher signs in once against
+the global account API, the player selects Pure/Swift/Storm, and the
+API mints the existing two-minute game ticket in that realm's database
+only. The client opens TLS 1.3 to the channel's gateway port and sends
+one routing frame inside TLS:
 
-Wire format inside TLS, first line only:
-    AUTH <channel> <credential>\n
-channel: login | char | map
-credential: single-use token (login) or session ticket (char/map)
-Gateway replies "OK <ticket>\n" on login, "OK\n" on char/map,
-or "ERR <reason>\n" and closes. After that the stream is raw rAthena
-bytes spliced to the matching internal port.
+    AUTH <realm> <credential>\n
+
+The listener supplies the channel; the realm exists only inside TLS.
+Login credential: the realm game ticket. The gateway validates it
+without consuming it (the selected realm's login-server still consumes
+it atomically from the normal SSO packet), claims it once for routing,
+and replies ``OK <route-ticket>``. Char/map credentials are that short
+route ticket, bound to the same realm and account. After the frame the
+stream is raw rAthena bytes spliced to the selected realm's hidden
+internal login/char/map endpoint. Advertised char/map addresses are
+never used for routing, and no realm backend port is public.
+
+The game password never reaches the client or gateway. Production
+ticket validation is an internal API call (see HttpTicketValidator);
+the in-memory TokenStore has the same realm-bound semantics for local
+proofs and must not be used as the production account database.
 """
 import hashlib
+import json
+import os
+import re
 import secrets
 import socket
 import ssl
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
-CHANNEL_PORTS = {"login": 6900, "char": 6121, "map": 5121}
-TICKET_TTL = 120  # seconds, char/map ticket after login
+CHANNELS = ("login", "char", "map")
+# Player-facing gateway ports. Backend realm ports are separate,
+# internal-only configuration below and are never sent to clients.
+DEFAULT_GATEWAY_PORTS = {"login": 16901, "char": 16902, "map": 16903}
+ROUTE_TICKET_TTL = 120  # seconds; covers login -> char -> map entry
+AUTH_TIMEOUT = 10
+MAX_AUTH_FRAME = 512
+REALM_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
+CREDENTIAL = re.compile(r"^[A-Za-z0-9_-]{32,256}$")
+
+# Local defaults only. Production supplies internal service names via
+# FRIHEIM_GW_REALMS_JSON; these ports stay loopback/internal there.
+DEFAULT_REALMS = {
+    "pure": {"host": "127.0.0.1", "login": 6900, "char": 6121, "map": 5121},
+    "swift": {"host": "127.0.0.1", "login": 26900, "char": 26121, "map": 25121},
+    "storm": {"host": "127.0.0.1", "login": 36900, "char": 36121, "map": 35121},
+}
+
+
+def _digest(value):
+    return hashlib.sha256(value.encode()).digest()
+
+
+def parse_realms(raw=None):
+    """Parse and validate FRIHEIM_GW_REALMS_JSON.
+
+    Shape: {"pure":{"host":"pure-server","login":6900,"char":6121,
+    "map":5121}, ...}. Invalid configuration fails closed at startup;
+    it is never guessed or partially applied.
+    """
+    if raw is None or raw == "":
+        return {realm: dict(route) for realm, route in DEFAULT_REALMS.items()}
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError("FRIHEIM_GW_REALMS_JSON is not valid JSON") from exc
+    if not isinstance(parsed, dict) or not parsed:
+        raise ValueError("FRIHEIM_GW_REALMS_JSON must be a non-empty object")
+
+    realms = {}
+    for realm, route in parsed.items():
+        if not isinstance(realm, str) or not REALM_ID.fullmatch(realm):
+            raise ValueError(f"invalid realm id: {realm!r}")
+        if not isinstance(route, dict):
+            raise ValueError(f"realm {realm}: route must be an object")
+        host = route.get("host")
+        if not isinstance(host, str) or not host or any(c.isspace() for c in host):
+            raise ValueError(f"realm {realm}: invalid backend host")
+        clean = {"host": host}
+        for channel in CHANNELS:
+            port = route.get(channel)
+            if not isinstance(port, int) or not 1 <= port <= 65535:
+                raise ValueError(f"realm {realm}: invalid {channel} port")
+            clean[channel] = port
+        realms[realm] = clean
+    return realms
 
 
 class TokenStore:
-    """Single-use login tokens + short session tickets.
+    """Realm-bound local ticket validator and route-ticket store.
 
-    Production: tokens are minted by the API after launcher HTTPS auth
-    and validated here against the API/DB; this in-memory store is the
-    prototype stand-in with the same semantics.
+    ``mint_token`` stands in for the API minting a game ticket in one
+    realm database. ``claim_login_ticket`` deliberately does not model
+    consuming that game ticket: it only prevents the same ticket from
+    minting more than one gateway route. The realm login-server remains
+    the single consumer of the game ticket itself.
     """
 
     def __init__(self):
-        self._tokens = {}   # sha256(token) -> account_id
-        self._tickets = {}  # sha256(ticket) -> (account_id, expiry)
+        self._game_tickets = {}  # digest -> (realm, account_id, expiry)
+        self._route_claims = set()  # game-ticket digests already routed
+        self._route_tickets = {}  # digest -> (realm, account_id, expiry)
         self._lock = threading.Lock()
 
-    def mint_token(self, account_id):
+    def mint_token(self, account_id, realm="pure", ttl=120):
         token = secrets.token_urlsafe(32)
         with self._lock:
-            self._tokens[hashlib.sha256(token.encode()).digest()] = account_id
+            self._game_tickets[_digest(token)] = (
+                realm, account_id, time.time() + ttl)
         return token
 
-    def consume_token(self, token):
+    def claim_login_ticket(self, realm, ticket, peer_ip=None):
+        del peer_ip  # production API validation may bind/check it
+        digest = _digest(ticket)
+        now = time.time()
         with self._lock:
-            return self._tokens.pop(hashlib.sha256(token.encode()).digest(), None)
+            entry = self._game_tickets.get(digest)
+            if (not entry or entry[0] != realm or entry[2] < now
+                    or digest in self._route_claims):
+                return None
+            self._route_claims.add(digest)
+            return entry[1]
 
-    def mint_ticket(self, account_id):
+    # Backwards-compatible name for older local proofs. It now claims
+    # a Pure routing slot; it does not consume the game ticket.
+    def consume_token(self, token):
+        return self.claim_login_ticket("pure", token)
+
+    def mint_ticket(self, account_id, realm="pure"):
         ticket = secrets.token_urlsafe(32)
         with self._lock:
-            self._tickets[hashlib.sha256(ticket.encode()).digest()] = (
-                account_id, time.time() + TICKET_TTL)
+            self._route_tickets[_digest(ticket)] = (
+                realm, account_id, time.time() + ROUTE_TICKET_TTL)
         return ticket
 
-    def check_ticket(self, ticket):
+    def check_ticket(self, ticket, realm="pure"):
         with self._lock:
-            entry = self._tickets.get(hashlib.sha256(ticket.encode()).digest())
-        if not entry or entry[1] < time.time():
+            entry = self._route_tickets.get(_digest(ticket))
+        if not entry or entry[0] != realm or entry[2] < time.time():
             return None
-        return entry[0]
+        return entry[1]
+
+
+class HttpTicketValidator:
+    """Validate a realm game ticket through the global account API.
+
+    Required production contract (internal network only):
+
+        POST /internal/gateway/validate-game-ticket
+        Authorization: Bearer <gateway secret>
+        {"realm":"swift","ticket":"...","peerIp":"203.0.113.7"}
+
+        200 {"accountId":2000002,"realm":"swift","expiresAt":"..."}
+        401/403/404/409 for invalid, expired, used or wrong-realm tickets
+
+    The endpoint must check the ticket hash in the selected realm DB,
+    expiry and used_at, and atomically claim it for one gateway route
+    without marking the game ticket used. The login-server consumes it
+    later. HTTPS is required except for an explicit loopback URL in a
+    local test stack. The shared secret is a bootstrap control; mTLS is
+    the production target alongside it or instead of it.
+    """
+
+    def __init__(self, url, secret, timeout=5):
+        parsed = urllib.parse.urlparse(url)
+        loopback = parsed.hostname in ("127.0.0.1", "::1", "localhost")
+        # Plain HTTP only on loopback, or on an explicitly declared
+        # internal container network (local stack: the API is not
+        # published and the bearer secret still authenticates the
+        # gateway). Production sets HTTPS and leaves the flag unset.
+        internal_http = os.environ.get(
+            "FRIHEIM_GW_VALIDATE_ALLOW_HTTP_INTERNAL") == "1"
+        if parsed.scheme != "https" and not (
+                parsed.scheme == "http" and (loopback or internal_http)):
+            raise ValueError("gateway ticket validation URL must be HTTPS")
+        if not secret:
+            raise ValueError("gateway ticket validation secret is required")
+        self.url = url
+        self.secret = secret
+        self.timeout = timeout
+        self._route_tickets = {}
+        self._lock = threading.Lock()
+
+    def claim_login_ticket(self, realm, ticket, peer_ip=None):
+        body = json.dumps({
+            "realm": realm,
+            "ticket": ticket,
+            "peerIp": peer_ip or "",
+        }).encode()
+        request = urllib.request.Request(
+            self.url,
+            data=body,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {self.secret}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                if response.status != 200:
+                    return None
+                payload = json.loads(response.read(8192))
+        except (OSError, ValueError, urllib.error.URLError):
+            return None
+        if payload.get("realm") != realm:
+            return None
+        account_id = payload.get("accountId")
+        return account_id if isinstance(account_id, int) else None
+
+    def mint_ticket(self, account_id, realm="pure"):
+        ticket = secrets.token_urlsafe(32)
+        with self._lock:
+            self._route_tickets[_digest(ticket)] = (
+                realm, account_id, time.time() + ROUTE_TICKET_TTL)
+        return ticket
+
+    def check_ticket(self, ticket, realm="pure"):
+        with self._lock:
+            entry = self._route_tickets.get(_digest(ticket))
+        if not entry or entry[0] != realm or entry[2] < time.time():
+            return None
+        return entry[1]
 
 
 def _splice(a, b):
@@ -81,15 +250,26 @@ def _splice(a, b):
                     s.shutdown(socket.SHUT_RDWR)
                 except OSError:
                     pass
+
     threading.Thread(target=pump, args=(a, b), daemon=True).start()
     pump(b, a)
 
 
 class Gateway:
-    def __init__(self, certfile, keyfile, backend_host="127.0.0.1",
-                 channel_ports=None, store=None):
-        self.backend_host = backend_host
-        self.channel_ports = channel_ports or CHANNEL_PORTS
+    def __init__(self, certfile, keyfile, backend_host=None,
+                 channel_ports=None, store=None, realms=None):
+        if realms is not None:
+            self.realms = parse_realms(json.dumps(realms))
+        elif channel_ports is not None:
+            # Older proof shape: one Pure backend with explicit ports.
+            route = {"host": backend_host or "127.0.0.1"}
+            route.update(channel_ports)
+            self.realms = parse_realms(json.dumps({"pure": route}))
+        else:
+            self.realms = parse_realms(os.environ.get("FRIHEIM_GW_REALMS_JSON"))
+            if backend_host:
+                for route in self.realms.values():
+                    route["host"] = backend_host
         self.store = store or TokenStore()
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -97,56 +277,145 @@ class Gateway:
         ctx.load_cert_chain(certfile, keyfile)
         ctx.set_alpn_protocols(["friheim-gw/1"])
         self.ctx = ctx
-        self.sock = socket.socket()
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock = None
+        self.socks = {}
+        self.ports = {}
+
+    @staticmethod
+    def _listener(host, port):
+        sock = socket.socket()
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((host, port))
+        sock.listen(64)
+        return sock
 
     def serve(self, host, port):
-        self.sock.bind((host, port))
-        self.sock.listen(64)
+        """Legacy single-listener mode: frame must name the channel."""
+        self.sock = self._listener(host, port)
         self.port = self.sock.getsockname()[1]
+        self.ports = {channel: self.port for channel in CHANNELS}
+        self._accept_loop(self.sock, expected_channel=None)
+
+    def serve_channels(self, host, ports=None):
+        """Serve login/char/map on separate gateway ports.
+
+        ``ports`` maps channel -> port; 0 asks the OS for a free port
+        (proofs). The bound ports are exposed as ``self.ports``.
+        """
+        ports = ports or DEFAULT_GATEWAY_PORTS
+        if set(ports) != set(CHANNELS):
+            raise ValueError("gateway ports must define login, char and map")
+        if len(set(ports.values())) != len(CHANNELS) and 0 not in ports.values():
+            raise ValueError("gateway channel ports must be distinct")
+        for channel in CHANNELS:
+            port = ports[channel]
+            if not isinstance(port, int) or not 0 <= port <= 65535:
+                raise ValueError(f"invalid gateway {channel} port")
+            sock = self._listener(host, port)
+            self.socks[channel] = sock
+            self.ports[channel] = sock.getsockname()[1]
+        threads = [
+            threading.Thread(
+                target=self._accept_loop,
+                args=(self.socks[channel], channel),
+                daemon=True,
+            )
+            for channel in CHANNELS
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+    def _accept_loop(self, sock, expected_channel):
         while True:
             try:
-                raw, _ = self.sock.accept()
+                raw, peer = sock.accept()
             except OSError:
                 return
-            threading.Thread(target=self._handle, args=(raw,), daemon=True).start()
+            threading.Thread(
+                target=self._handle,
+                args=(raw, peer, expected_channel),
+                daemon=True,
+            ).start()
 
-    def _handle(self, raw):
+    @staticmethod
+    def _read_auth_frame(conn, expected_channel=None):
+        line = b""
+        while not line.endswith(b"\n") and len(line) < MAX_AUTH_FRAME:
+            chunk = conn.recv(1)
+            if not chunk:
+                return None
+            line += chunk
+        if not line.endswith(b"\n"):
+            return None
         try:
+            parts = line.decode("ascii").strip().split(" ")
+        except UnicodeDecodeError:
+            return None
+        # Current frame on a channel port: AUTH <realm> <credential>.
+        # The listener, not the client, decides login/char/map. The
+        # four-field frame remains for the legacy single listener and
+        # must agree with the port when both are present. The oldest
+        # three-field Pure frame is migration-only.
+        if len(parts) == 4 and parts[0] == "AUTH":
+            _, realm, channel, credential = parts
+        elif len(parts) == 3 and parts[0] == "AUTH" and expected_channel:
+            _, realm, credential = parts
+            channel = expected_channel
+        elif len(parts) == 3 and parts[0] == "AUTH":
+            realm, channel, credential = "pure", parts[1], parts[2]
+        else:
+            return None
+        if (not REALM_ID.fullmatch(realm) or channel not in CHANNELS
+                or not CREDENTIAL.fullmatch(credential)):
+            return None
+        if expected_channel and channel != expected_channel:
+            return None
+        return realm, channel, credential
+
+    def _handle(self, raw, peer, expected_channel=None):
+        peer_ip = peer[0] if peer else None
+        try:
+            raw.settimeout(AUTH_TIMEOUT)
             conn = self.ctx.wrap_socket(raw, server_side=True)
         except (ssl.SSLError, OSError):
             raw.close()
             return
         try:
-            line = b""
-            while not line.endswith(b"\n") and len(line) < 512:
-                chunk = conn.recv(1)
-                if not chunk:
-                    conn.close()
-                    return
-                line += chunk
-            parts = line.decode("ascii", "replace").strip().split(" ")
-            if len(parts) != 3 or parts[0] != "AUTH" or parts[1] not in self.channel_ports:
+            conn.settimeout(AUTH_TIMEOUT)
+            frame = self._read_auth_frame(conn, expected_channel)
+            if frame is None:
                 conn.sendall(b"ERR bad-auth-frame\n")
                 conn.close()
                 return
-            channel, credential = parts[1], parts[2]
+            realm, channel, credential = frame
+            route = self.realms.get(realm)
+            if route is None:
+                conn.sendall(b"ERR unknown-realm\n")
+                conn.close()
+                return
+
             if channel == "login":
-                account = self.store.consume_token(credential)
+                account = self.store.claim_login_ticket(
+                    realm, credential, peer_ip=peer_ip)
                 if account is None:
-                    conn.sendall(b"ERR token-rejected\n")
+                    conn.sendall(b"ERR ticket-rejected\n")
                     conn.close()
                     return
-                ticket = self.store.mint_ticket(account)
-                conn.sendall(f"OK {ticket}\n".encode())
+                route_ticket = self.store.mint_ticket(account, realm=realm)
+                conn.sendall(f"OK {route_ticket}\n".encode())
             else:
-                if self.store.check_ticket(credential) is None:
+                if self.store.check_ticket(credential, realm=realm) is None:
                     conn.sendall(b"ERR ticket-rejected\n")
                     conn.close()
                     return
                 conn.sendall(b"OK\n")
+
             backend = socket.create_connection(
-                (self.backend_host, self.channel_ports[channel]), timeout=10)
+                (route["host"], route[channel]), timeout=10)
+            conn.settimeout(None)
+            backend.settimeout(None)
             _splice(conn, backend)
         except (ssl.SSLError, OSError):
             try:
@@ -155,22 +424,64 @@ class Gateway:
                 pass
 
 
-def load_token_hashes(store, path):
-    """Bootstrap tokens for local proof: file of sha256(token) hex lines.
-    Production tokens are minted/validated via the API, never files."""
+def load_token_hashes(store, path, realm="pure"):
+    """Bootstrap Pure tokens for the old local proof only.
+
+    Production tickets are minted by the API in a realm database and
+    validated through HttpTicketValidator, never files.
+    """
     with open(path) as f:
         for line in f:
             line = line.strip()
             if line:
-                store._tokens[bytes.fromhex(line)] = 0
+                store._game_tickets[bytes.fromhex(line)] = (
+                    realm, 0, time.time() + 120)
+
+
+def _read_secret():
+    path = os.environ.get("FRIHEIM_GW_VALIDATE_SECRET_FILE")
+    if path:
+        with open(path) as f:
+            return f.read().strip()
+    return os.environ.get("FRIHEIM_GW_VALIDATE_SECRET", "")
 
 
 if __name__ == "__main__":
-    import os
-    gw = Gateway(os.environ["FRIHEIM_GW_CERT"], os.environ["FRIHEIM_GW_KEY"],
-                 backend_host=os.environ.get("FRIHEIM_GW_BACKEND", "127.0.0.1"))
+    validate_url = os.environ.get("FRIHEIM_GW_VALIDATE_URL", "")
+    store = (HttpTicketValidator(validate_url, _read_secret())
+             if validate_url else TokenStore())
+    gw = Gateway(
+        os.environ["FRIHEIM_GW_CERT"],
+        os.environ["FRIHEIM_GW_KEY"],
+        backend_host=os.environ.get("FRIHEIM_GW_BACKEND") or None,
+        store=store,
+    )
     if os.environ.get("FRIHEIM_GW_TOKEN_HASHES"):
+        if validate_url:
+            raise SystemExit("token hash bootstrap is local-proof only")
         load_token_hashes(gw.store, os.environ["FRIHEIM_GW_TOKEN_HASHES"])
-    print("friheim gateway listening", flush=True)
-    gw.serve(os.environ.get("FRIHEIM_GW_HOST", "127.0.0.1"),
-             int(os.environ.get("FRIHEIM_GW_PORT", "16900")))
+    host = os.environ.get("FRIHEIM_GW_HOST", "127.0.0.1")
+    if os.environ.get("FRIHEIM_GW_SINGLE_PORT") == "1":
+        port = int(os.environ.get("FRIHEIM_GW_PORT", "16901"))
+        print(
+            f"friheim gateway listening single-port={port}; realms="
+            + ",".join(sorted(gw.realms)),
+            flush=True,
+        )
+        gw.serve(host, port)
+    else:
+        ports = {
+            "login": int(os.environ.get(
+                "FRIHEIM_GW_LOGIN_PORT", DEFAULT_GATEWAY_PORTS["login"])),
+            "char": int(os.environ.get(
+                "FRIHEIM_GW_CHAR_PORT", DEFAULT_GATEWAY_PORTS["char"])),
+            "map": int(os.environ.get(
+                "FRIHEIM_GW_MAP_PORT", DEFAULT_GATEWAY_PORTS["map"])),
+        }
+        print(
+            "friheim gateway listening "
+            + " ".join(f"{channel}={ports[channel]}" for channel in CHANNELS)
+            + "; realms=" + ",".join(sorted(gw.realms)),
+            flush=True,
+        )
+        gw.serve_channels(host, ports)
