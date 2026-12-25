@@ -1,0 +1,37 @@
+# Friheim web: one local site + account panel for all three realms
+# (Allan, 2026-12-25). The site container is the only published web
+# port (127.0.0.1 only); it proxies /api/<realm>/* same-origin to each
+# realm API over the dedicated friheim-web network, so panel cookies
+# are same-site (httpOnly, SameSite=Lax, one cookie name per realm).
+# Databases are never on this network and publish no ports: the site
+# cannot reach a database, only the APIs.
+#
+# Start (realm stacks and their APIs must already be up):
+#   podman network create friheim-web   # once
+#   podman network connect --alias api-pure  friheim-web friheim-main-api
+#   podman network connect --alias api-swift friheim-web friheim-swift_api_1
+#   podman network connect --alias api-storm friheim-web friheim-storm_api_1
+#   podman compose -p friheim-web -f docker-compose.web.yml up -d --build
+# Then open http://127.0.0.1:18780/  (panel: /panel/)
+# Swift/Storm compose files also join friheim-web, so recreated realm
+# APIs keep their alias; the Pure API is attached by the command above.
+services:
+  site:
+    build:
+      context: ../friheim-site
+    image: localhost/friheim-site:web
+    container_name: friheim-web-site
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      FRIHEIM_API_UPSTREAMS: "pure=http://api-pure:8081,swift=http://api-swift:8081,storm=http://api-storm:8081"
+    ports:
+      - "127.0.0.1:18780:8080"
+    networks: [web]
+
+networks:
+  web:
+    name: friheim-web
+    external: true

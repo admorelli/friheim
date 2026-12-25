@@ -3,6 +3,10 @@
 # characters/items/zeny live in this realm's database only.
 # Rates: FRIHEIM_PROFILE=swift (docs/rates-decision.md in the umbrella).
 # Start: podman compose -p friheim-swift --env-file .env.swift -f docker-compose.swift.yml up -d
+# WARNING: --env-file .env.swift is mandatory. Without it compose
+# loads Pure's .env; realm-prefixed variables make that fail closed
+# instead of starting the realm with Pure's database password
+# (2026-12-25: Swift/Storm login/char crash-looped on Access denied).
 services:
   db:
     image: docker.io/library/mariadb:11.4
@@ -10,8 +14,8 @@ services:
     environment:
       MARIADB_DATABASE: friheim_swift
       MARIADB_USER: friheim_swift
-      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swift}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.swift}
+      MARIADB_PASSWORD: ${SWIFT_DB_PASSWORD:?set DB_PASSWORD in .env.swift}
+      MARIADB_ROOT_PASSWORD: ${SWIFT_DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.swift}
     volumes:
       - db-data:/var/lib/mysql
       - ./server/sql-files/main.sql:/docker-entrypoint-initdb.d/01-main.sql:ro
@@ -26,7 +30,7 @@ services:
       retries: 10
 
   server:
-    image: localhost/friheim-server:realms-20251225
+    image: localhost/friheim-server:eden-warper-20251225
     restart: unless-stopped
     depends_on:
       db:
@@ -36,7 +40,7 @@ services:
       DB_PORT: 3306
       DB_NAME: friheim_swift
       DB_USER: friheim_swift
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swift}
+      DB_PASSWORD: ${SWIFT_DB_PASSWORD:?set DB_PASSWORD in .env.swift}
       PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1}
       SERVER_NAME: Midgard Swift
       FRIHEIM_PROFILE: swift
@@ -45,7 +49,7 @@ services:
       MAP_PORT: 25121
       WEB_PORT: 28888
       INTER_USER: ${INTER_USER:-s1}
-      INTER_PASSWORD: ${INTER_PASSWORD:?set INTER_PASSWORD in .env.swift}
+      INTER_PASSWORD: ${SWIFT_INTER_PASSWORD:?set INTER_PASSWORD in .env.swift}
     ports:
       - "127.0.0.1:26900:26900"
       - "127.0.0.1:26121:26121"
@@ -54,11 +58,11 @@ services:
     volumes:
       - server-logs:/opt/rathena/log
 
-  # Account/panel/ticket API for this realm only: its database, its
-  # accounts. The single launcher selects the realm and talks to the
-  # matching API; tickets are minted in this realm's database.
+  # Status/news API for this realm. Accounts are global (Allan
+  # 2026-12-25): sign-in and ticket minting live on the global API,
+  # which writes the ticket into this realm's database.
   api:
-    image: localhost/friheim-api:ticket
+    image: localhost/friheim-api:registration
     restart: unless-stopped
     depends_on:
       db:
@@ -70,12 +74,25 @@ services:
       FRIHEIM_LOGIN_PORT: 26900
       FRIHEIM_CHAR_PORT: 26121
       FRIHEIM_MAP_PORT: 25121
-      FRIHEIM_DATABASE_URL: "Server=db;Port=3306;Database=friheim_swift;User ID=friheim_swift;Password=${DB_PASSWORD:?set DB_PASSWORD in .env.swift}"
+      FRIHEIM_DATABASE_URL: "Server=db;Port=3306;Database=friheim_swift;User ID=friheim_swift;Password=${SWIFT_DB_PASSWORD:?set DB_PASSWORD in .env.swift}"
+      # Global account: sign-in lives on the Pure/global API only;
+      # this realm API serves status/news (auth answers 410).
+      FRIHEIM_AUTH_MODE: "disabled"
       FRIHEIM_PANEL_MIGRATE_LEGACY: "1"
       FRIHEIM_CORS_ORIGINS: http://127.0.0.1:18772
+    networks:
+      default:
+      web:
+        aliases: [api-swift]
     ports:
       - "127.0.0.1:18774:8081"
 
 volumes:
   db-data:
   server-logs:
+
+networks:
+  default:
+  web:
+    name: friheim-web
+    external: true
