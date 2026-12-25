@@ -29,6 +29,23 @@ Friheim is a family of servers by pace: **Pure** (Vanilla), **Swift** (Mid) and 
 - **Native Linux client path** — Rust client for Windows, macOS and Linux.
 - **Docker server delivery** — login, char, map and web servers compiled as Linux binaries in a container image.
 
+## Realm development flow
+
+Friheim features are classified by the lowest realm tier they belong to
+and merged upward only:
+
+| Feature tier | Implement/test first | Then merge into | Never add to |
+|---|---|---|---|
+| Base/shared | Pure | Swift, then Storm | — |
+| Mid/high | Swift | Storm | Pure |
+| High-only | Storm | — | Pure, Swift |
+
+One shared codebase/binary per component serves every realm. Realm
+differences are profile/deployment configuration and explicit feature
+gates only: exact rates, `multi_level_up` on Swift/Storm, realm name,
+ports, database/secrets and launch gating. See
+[docs/realms-swift-storm.md](docs/realms-swift-storm.md) and `AGENTS.md`.
+
 ## Repositories
 
 | Component | Repository | Branch | Role |

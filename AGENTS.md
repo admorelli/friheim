@@ -82,6 +82,50 @@ and which layer owns each part before anyone implements it.
 - Player client downloads: Flatpak/AppImage (Linux), zip (Windows), dmg
   (macOS). Never tar.gz.
 
+## Realm change workflow (Allan, 2026-12-25)
+
+Classify every feature by the lowest realm tier it belongs to, then
+implement it there first and merge it upward:
+
+- **Base/shared features** (Pure + Swift + Storm): implement and test on
+  **Pure first**, then merge the same change into Swift and Storm.
+- **Mid/high features** (Swift + Storm, not Pure): implement and test on
+  **Swift first**, then merge the same change into Storm. Do not add them
+  to Pure.
+- **High-only features** (Storm only): implement directly on **Storm**.
+  Do not merge them down into Swift or Pure.
+
+This applies to server content/NPCs, client, launcher, site/API and
+shared configuration. A feature is not done when it only works on its
+first realm if the rule above says it must merge upward. Do not
+implement the same behaviour separately per realm or copy it by hand:
+Friheim uses one shared codebase/binary per component, with realm
+selection through deployment/profile configuration and explicit feature
+gates for mid/high or high-only behaviour.
+
+Realm-only exceptions stay in profile/deployment configuration: exact
+EXP/drop/card rates, `multi_level_up: yes` on Swift/Storm only, realm
+name, ports, database/secrets, and launch gating (Swift with demand,
+Storm only with PvP/WoE ready). Characters/economy remain isolated.
+
+Branch/merge rules:
+
+- The canonical shared/Pure line is the component main branch
+  (`rustnarok` for friheim-server). Swift/Storm profile branches, when
+  they exist, contain only profile/deployment deltas and merge from the
+  canonical line; they are never a second implementation of shared code.
+- Merge upward only: Pure -> Swift -> Storm for base features, and
+  Swift -> Storm for mid/high features. High-only work stays on the
+  Storm profile/gate and is never merged down.
+- When merging, preserve `conf/import/profiles/swift-battle_conf.txt` and
+  `storm-battle_conf.txt`; resolve conflicts in favour of the shared
+  change plus the documented realm exceptions, never by dropping a
+  profile. Verify the profile diff contains only intended exception keys.
+- Deploy/smoke-test in merge order (Pure -> Swift -> Storm, or Swift ->
+  Storm for mid/high) and check shared NPCs (including Eden/warper
+  destinations), feature gates, rates and realm isolation before calling
+  the change complete.
+
 ## YAGNI and reuse
 
 - Prefer config, extension points, plugins and Friheim-owned modules over

@@ -21,6 +21,34 @@ battle_conf untouched. Booster caps (+100% EXP/drop), card immunity,
 the earned weekly allowance and VIP-rate-off are code/config shared
 by all realms and apply unchanged.
 
+## Shared change workflow
+
+Allan's permanent rule (2026-12-25): classify a feature by the lowest
+realm tier it belongs to, implement it there first, then merge upward.
+
+- **Base/shared (Pure + Swift + Storm):** implement/test on Pure, then
+  merge into Swift and Storm.
+- **Mid/high (Swift + Storm only):** implement/test on Swift, then merge
+  into Storm. Never add these to Pure.
+- **High-only (Storm only):** implement directly on Storm. Never merge
+  these down into Swift or Pure.
+
+Shared NPCs/content (for example Eden access and Friheim Warper
+destinations), client/launcher behaviour and site/API behaviour must not
+be forked per realm. The current model is one shared server
+binary/image; the entrypoint selects the realm profile, and mid/high or
+high-only behaviour is controlled by explicit profile/feature gates.
+
+Only profile/deployment exceptions may differ: exact rates,
+`multi_level_up: yes` on Swift/Storm (not Pure), realm name, ports,
+database/secrets and launch gating. The canonical shared/Pure line is
+the component main branch (`rustnarok` for friheim-server); any
+Swift/Storm profile branch contains only profile/deployment deltas and
+merges from that line. Merge upward only, preserve both profile files,
+and verify their diff contains only intended exception keys. Deploy and
+smoke-test in merge order, including shared NPCs, Eden/warper, feature
+gates, rates and isolation, before marking work complete.
+
 ## Isolation
 
 Each realm is its own compose stack with its own MariaDB database and
