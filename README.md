@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/admorelli/friheim/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/admorelli/friheim?include_prereleases&sort=semver"></a>
+  <a href="https://github.com/admorelli/friheim-client/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/admorelli/friheim?include_prereleases&sort=semver"></a>
   <a href="https://github.com/admorelli/friheim/actions"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/admorelli/friheim/release.yml?branch=main"></a>
   <img alt="Docker" src="https://img.shields.io/badge/server-Docker%20Linux-2496ED">
   <img alt="No pay to win" src="https://img.shields.io/badge/pay--to--win-none-success">
@@ -85,15 +85,11 @@ Minimal `data/clientinfo.xml`:
 </clientinfo>
 ```
 
-## Releases
+## Downloads
 
-Downloads, Docker image notes and changelogs live on the [Releases page](https://github.com/admorelli/friheim/releases).
+Player downloads live in the client repository releases: Linux Flatpak/AppImage, Windows zip and macOS dmg.
 
-Release builds publish:
-
-- a server bundle with Docker Compose files and documentation;
-- a Linux server Docker image to GitHub Container Registry;
-- generated release notes with component commits.
+The server is not released as a player download. It runs from this repository with Docker Compose, or from the server source in friheim-server.
 
 ## Design
 

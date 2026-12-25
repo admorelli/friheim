@@ -9,7 +9,7 @@ Estado em 2026-12-25.
 - [x] Ritmos definidos: Pure 1–5x, Swift 6–20x, Storm 50–100x
 - [x] Decisões de desenho: Auction House substitui alt vending; teleporter limitado com desbloqueio; anti-abuso suave
 - [x] Repositórios públicos criados/forkados: friheim, friheim-client, friheim-server, friheim-launcher, friheim-tools, friheim-translation, friheim-ui-sdk, friheim-market-ui, friheim-assets
-- [x] Umbrella publicado com README, TODO, design, Docker Compose e workflow de releases
+- [x] Umbrella publicado com README, TODO, design e Docker Compose; sem release do servidor
 - [x] Assets nossos publicados em friheim-assets, sem dados da Gravity
 - [x] Plugins criados como repos de arquitetura/TODO, sem implementação ainda
 - [x] Versões lockadas em versions.lock.json: commits de cliente/servidor/launcher/tradução/tools, PACKETVER 20220406, toolchain Rust e digest MariaDB
@@ -39,7 +39,7 @@ Estado em 2026-12-25.
 
 ## Depois do primeiro login
 
-- [x] Verificar workflow de release: tag `v0.1.0-dev.1` criada
+- [x] Release do servidor removida; downloads são só do cliente
 - [ ] Configurar launcher para detetar/baixar dados oficiais e aplicar patches Friheim
 - [ ] Desenhar e implementar friheim-ui-sdk
 - [ ] Desenhar e implementar Auction House + friheim-market-ui
