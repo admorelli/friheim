@@ -23,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.server
-    image: friheim-server:dev
+    image: localhost/friheim-server:dev
     restart: unless-stopped
     depends_on:
       db:
