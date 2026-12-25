@@ -30,7 +30,7 @@ services:
       retries: 10
 
   server:
-    image: localhost/friheim-server:eden-warper-20251225
+    image: localhost/friheim-server:payon-warper-20251225
     restart: unless-stopped
     depends_on:
       db:
