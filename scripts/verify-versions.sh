@@ -14,14 +14,14 @@ check_commit() {
   echo "OK $dir $actual"
 }
 
-check_commit client 04704fbaadc5a245fc31708bdcffdd66a04da52f
-check_commit server 3124da692cc65e6fff80b39feac51a60197d4509
-check_commit launcher f20964694a6c6b6c8b32cdf07f58c55969289d7a
+check_commit client 4d61960694c1f2181949d2698336463157c96c8c
+check_commit server f4456ca1beafd815b7a0336f22c22c57d705663d
+check_commit launcher 0bd511e588bcaf871a771e8b1f9e8ed9a1a63ad8
 check_commit tools/ROenglishRE df5d70601372d358f4779820b999cc82cac2b961
 check_commit tools/ro-toolkit d7e516cd506e6db224c8180b5787dd89ba1b9154
 check_commit plugins/friheim-ui-sdk 70dd0cdd5d4737631c0775ed6e08a55406342f25
 check_commit plugins/friheim-market-ui 005a6f48c7752218e414f57c4796960b7daeca52
-check_commit friheim-assets 67608e2f309d6ccda73513942346c09ab534ba3f
+check_commit friheim-assets c6e14e1548d2e028de2ca9ba57ca2c6d0bc435c7
 
 # Pinned game data: iRO Dec-25-2026, PACKETVER 20250402 (versions.lock.json).
 EXPECTED_DATA_GRF_SHA256=d7dc67d09e8a9db0ccde68b93e86483dd03eb01d1405d1d779c41df6cfe75ba1
