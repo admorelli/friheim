@@ -1,94 +1,118 @@
 # Friheim — TODO
 
-Atualizado: 2026-12-25
+Updated: 2026-12-25
 
-## Agora
+> Language rule (Allan, 2026-12-25): Friheim product and repos are
+> English-first; translations are generated later from the English source.
 
-- [ ] Confirmar arranque do **Midgard Pure** com MariaDB no Podman e testar as portas 6900, 6121, 5121 e 8888.
-- [ ] Recolher logs de login/char/map/web e corrigir configuração ou entrypoint se necessário.
-- [ ] Compilar e testar o cliente Linux.
-- [ ] Ligar o cliente ao servidor local usando dados do jogo fornecidos por Allan (`data.grf` compatível e, opcionalmente, `data/`, `System/` e `BGM/`). Não commitar dados do jogo.
+## Now
 
-## Arquitetura de plugins e repos — desenhar, não implementar ainda
+- [ ] Confirm **Midgard Pure** startup with MariaDB on Podman and test ports 6900, 6121, 5121 and 8888.
+- [ ] Collect login/char/map/web logs and fix configuration or entrypoint if needed.
+- [ ] Build and test the Linux client.
+- [ ] Connect the client to the local server using game data supplied by Allan (compatible `data.grf` and, optionally, `data/`, `System/` and `BGM/`). Do not commit game data.
 
-- [ ] Desenhar a arquitetura de plugins de UI e a divisão de repositórios.
-  - `friheim-client`: fork do rustnarok-client apenas com o host de plugins.
-  - `friheim-ui-sdk`: traits e tipos estáveis para registar janelas, desenhar, receber input/eventos e pedir dados ao host.
-  - `friheim-market-ui`: janela da Auction House em git próprio, consumida como crate compilada e versionada.
-  - `friheim-server`: fork do rAthena com módulos autoritativos da Friheim.
-  - `friheim-launcher`: distribuição e atualização de cliente e plugins.
-- [ ] Definir a fronteira de segurança: plugin emite intenções; nunca acede a socket, credenciais ou estado bruto do jogo.
-- [ ] Definir versionamento do SDK e compatibilidade entre cliente, plugins e protocolo do servidor.
-- [ ] Avaliar evolução futura para plugins WASM com sandbox, sem bloquear a primeira versão compilada.
-- [ ] Registar que o add-on atual do rustnarok-client não serve para UI: é um processo externo JSON que só recebe chat colorido de NPC e responde com whispers.
+## Plugin and repo architecture — design, do not implement yet
+
+- [ ] Design the UI plugin architecture and the repository split.
+  - `friheim-client`: rustnarok-client fork with only the plugin host.
+  - `friheim-ui-sdk`: stable traits and types to register windows, draw, receive input/events and request data from the host.
+  - `friheim-market-ui`: Auction House window in its own git repo, consumed as a compiled, versioned crate.
+  - `friheim-server`: rAthena fork with authoritative Friheim modules.
+  - `friheim-launcher`: distribution and updating of client and plugins.
+- [ ] Define the security boundary: a plugin emits intents; it never accesses sockets, credentials or raw game state.
+- [ ] Define SDK versioning and compatibility between client, plugins and server protocol.
+- [ ] Evaluate a future move to sandboxed WASM plugins, without blocking the first compiled version.
+- [ ] Record that the current rustnarok-client add-on is not suitable for UI: it is an external JSON process that only receives coloured NPC chat and replies with whispers.
 
 ## Auction House
 
-- [ ] Desenhar a Auction House moderna que substitui alt vending: preço fixo, buy orders, montra por conta, stacks, pesquisa e histórico de preços.
-- [ ] Reaproveitar apenas a base útil do Auction System legacy do rAthena: escrow, expiração e entrega por mail.
-- [ ] Definir limites por conta, taxas em zeny, duração dos anúncios e regras para itens ligados à conta.
-- [ ] Desligar vending/autotrade apenas quando a Auction House estiver funcional.
+- [ ] Design the modern Auction House that replaces alt vending: fixed price, buy orders, one storefront per account, stacks, search and price history.
+- [ ] Reuse only the useful base of rAthena's legacy Auction System: escrow, expiry and mail delivery.
+- [ ] Define per-account limits, zeny fees, listing duration and rules for account-bound items.
+- [ ] Disable vending/autotrade only once the Auction House works.
 
 ## Teleporter
 
-- [ ] Curar a lista de cidades principais.
-- [ ] Curar entradas de dungeon, sem interiores, pisos avançados ou salas de MVP.
-- [ ] Curar fields comuns de leveling.
-- [ ] Implementar desbloqueio por descoberta na conta.
-- [ ] Definir custo em zeny por distância/nível.
-- [ ] Bloquear atalhos para WoE, instâncias, mapas de quest e requisitos de acesso por cumprir.
+- [ ] Curate the list of main cities.
+- [ ] Curate dungeon entrances, without interiors, advanced floors or MVP rooms.
+- [ ] Curate common levelling fields.
+- [ ] Implement account-wide discovery unlock.
+- [ ] Define the zeny cost by distance/level.
+- [ ] Block shortcuts to WoE, instances, quest maps and unmet access requirements.
 
-## Decisões de desenho ainda abertas
+## Design decisions still open
 
-- [ ] O que o pagamento opcional compra, sem vender poder.
-- [ ] Se créditos ganhos em jogo podem comprar itens de poder da antiga cash shop.
-- [ ] Tradabilidade de créditos e de itens comprados com créditos.
-- [ ] Teto semanal de créditos eficazes, catch-up e ponderação por dificuldade.
-- [ ] Rates exatas do Midgard Pure dentro da faixa Pure 1–5x.
-- [ ] Episódio/conteúdo alvo e grau de proximidade ao kRO/iRO atual.
-- [ ] Língua principal do servidor e da comunidade.
+- [ ] What the optional payment buys, without selling power.
+- [ ] Whether credits earned in game can buy power items from the old cash shop.
+- [ ] Tradability of credits and of items bought with credits.
+- [ ] Weekly cap on effective credits, catch-up and difficulty weighting.
+- [ ] Exact Midgard Pure rate, chosen by Friheim within the internal Pure 1–5x design band and then fixed for everyone on the server (Allan, 2026-12-25: ranges are our design choice, not the player's; no XP slider/per-player rate). Until decided, player-facing copy says "rate set by Friheim".
+- [ ] Target episode/content and degree of closeness to current kRO/iRO.
+- [ ] Main language of the server and community. (Product and repos are
+  English-first per Allan, 2026-12-25; translations are generated later.)
 
-## Testar o launcher do zero (pedido de Allan, 2026-12-25 — para mais tarde)
+## Shared AI harness (future, do not execute yet)
 
-- [ ] Guia passo-a-passo de teste do launcher a partir de instalação limpa: obter launcher, Setup descarrega dados pinados (friheim-fetch-data, manifesto+hash), Play arranca o cliente Rust, login no servidor local.
-- [ ] Bloqueio atual: GUI rpatchur não arranca nativo no CachyOS sem libwebkit2gtk-4.0 (compila e passa testes no contentor Ubuntu 22.04). Vias possíveis a avaliar: atualizar web-view→wry/tao (WebKitGTK 4.1), correr GUI em contentor com ecrã, ou substituir a UI do launcher; entretanto o caminho testável é a tool CLI que o botão Setup executaria.
+- [ ] Create a shared AI harness repository for the Friheim repos (proposed name: `admorelli/friheim-harness`), managed via APM (Microsoft Agent Package Manager).
+- [ ] Local skills/instructions in a dedicated `.apm/{skills,instructions,agents,prompts,hooks}/` directory in each repo.
+- [ ] APM manifest and lockfile in each repo — `apm.yml` and `apm.lock.yaml` files (official APM format) — for reproducible restore with `apm install --frozen`.
+- [ ] Only after Allan decides: create the repo and install/configure APM. Until then, each repo's AGENTS.md is the source of rules.
 
-## Packaging: só o launcher é instalável (decisão de Allan, 2026-12-25 — depois da verificação de login)
+## Visual mods / QoL (evaluate later, do not implement yet)
 
-- [ ] O pack instalável é só do launcher: Flatpak/AppImage Linux, zip Windows, dmg macOS, nunca tar.gz. Não empacotar o cliente dentro do launcher.
-- [ ] No primeiro arranque/Setup, o launcher descarrega em paralelo (1) o binário do cliente Friheim da release pinada e (2) os GRF/dados pinados via friheim-fetch-data; verifica hashes de ambos e só depois habilita Play.
-- [ ] Isto substitui/ajusta o packaging anterior do cliente como download separado (Flatpak/AppImage/zip/dmg do cliente) — rever quando executar.
+- [ ] Evaluate facilitating GrayGRF-style visual/QoL mods (grey maps, fewer effects, GPU savings).
+- [ ] Weigh performance/accessibility benefit vs competitive advantage (visibility in PvP/WoE).
+- [ ] Define an allowlist policy for visual mods in the client/launcher, with verified integrity (hash/manifest).
+- [ ] Distinguish allowed visual QoL from cheating; do not download/apply third-party GRFs without a decision.
 
-## Launcher auto-atualizável (desenho de Allan, 2026-12-25 — depois da verificação)
+## Local server / entrypoint
 
-- [ ] Manifesto de release assinado (Ed25519/minisign): versão, URLs, tamanhos e SHA-256 por plataforma; verificação no arranque.
-- [ ] Download em paralelo com cliente/GRF quando aplicável; staging em pasta separada; helper pequeno faz a troca de binários com o launcher fechado e relança; rollback se o novo binário falhar o arranque; nunca atualizar com o jogo a correr; canais stable/beta depois (YAGNI).
-- [ ] Por formato: Flatpak atualiza pelo repositório Flatpak; AppImage via AppImageUpdate/zsync ou troca do ficheiro; zip Windows portátil via helper (exe em uso não se substitui a si próprio); dmg macOS via troca do .app, com assinatura/notarização a tratar.
-- [ ] Cliente e dados têm manifestos próprios pinados, separados do launcher.
+- [ ] Entrypoint/Compose must seed/align the inter-server account `s1` in the DB with `INTER_PASSWORD` (and limit the password to <=24 chars): on 2026-12-25 the DB had the default `p1` and a generated 32-char password was rejected, causing "server closed" on first login.
 
-## Assets UI próprios Friheim (decisão Allan, 2026-12-25)
+## Test the launcher from scratch (Allan, 2026-12-25 — later)
 
-- [x] Inventário das 506 imagens UI em falta + gerador procedural + sistema de design em friheim-assets/ui/ (clone visual da UI recente, arte original por código, sem copiar assets Gravity).
-- [x] Protótipo select_character_ver3 (36 imagens) gerado e instalado como overlay local reversível no PC. Aguardar aprovação visual de Allan antes de push.
-- [ ] Gerar make_character_ver2 (124), depois basic_interface/statuswnd/inventory/menu_icon (46), navigation_interface3 (113), refining_renewal/grade_enchant/itemreform (121) e restantes pastas menores (53+2), medindo dimensões no layout do cliente por pasta.
-- [ ] Tabelas Lua em falta (8): tabelas Friheim mínimas/autorais por sistema que o servidor realmente oferece; não gerar como arte.
-- [x] Alinhamento de versões (avaliado 2026-12-25, superseded pelo pin 20250402 + iRO Dec-25-2026): antes manter PACKETVER 20220406; dados pinados são iRO dez.2018 (arquivo de 2023), não alinhar para baixo. Depois do gameplay provado, avaliar pin de dados mais recentes (kRO 2024 testados upstream ou iRO atual) em teste A/B reversível com manifesto/hash novos antes de trocar o pin principal.
+- [ ] Step-by-step launcher test from a clean install: get the launcher, Setup downloads pinned data (friheim-fetch-data, manifest+hash), Play starts the Rust client, log in to the local server.
+- [ ] Current blocker: the rpatchur GUI does not start natively on CachyOS without libwebkit2gtk-4.0 (it compiles and passes tests in the Ubuntu 22.04 container). Options to evaluate: update web-view→wry/tao (WebKitGTK 4.1), run the GUI in a container with a display, or replace the launcher UI; meanwhile the testable path is the CLI tool the Setup button would run.
 
-## Alvo de versão máxima (Allan, 2026-12-25)
-- [x] A/B reversível (concluído 2026-12-25, ver PROGRESS.md): servidor PACKETVER 20250402 (define em src/custom/defines_pre.hpp, obfuscation off mantido) + cliente packetver 20250402 + dados iRO mais recentes (iRO-Client-Dec-25-2026) em game-data-next/, sem tocar no pin atual.
-- [x] Validar no A/B (login/char/mapa/andar/tutorial/OpenKore/UI/hashes provados; falta teste visual Allan + tradução contra System novo): login/char/mapa, andar, tutorial, OpenKore (adaptar serverType local), UI assets próprios (confirmar quais pastas os dados novos já trazem), tradução, hashes/manifesto/versions.lock.json novos.
-- [x] Trocar pin principal para 20250402 + iRO Dec-25-2026 (aprovado por Allan 2026-12-25 13:29 e executado: servidor principal recompilado, game-data/ promovido, dados 2018 em game-data-2018/ para rollback, manifesto/lock novos, OpenKore login/char/mapa na stack principal; falta teste visual Allan com run-client.sh e revalidar tradução contra System novo); stretch 20260820 apenas se houver ganho real (hoje é só número, thresholds param em 20250402).
+## Packaging: only the launcher is installable (Allan, 2026-12-25 — after login verification)
 
-## Patch server Friheim (decisão Allan, 2026-12-25)
-- [x] Desenho recomendado aceite: patch server só entrega ficheiros nossos (assets UI, overlays, cliente/launcher, manifestos assinados com URLs oficiais+hashes). Nunca hospedar/redistribuir GRF/System/BGM/zip oficial nem patches delta que reconstruam ficheiros Gravity.
-- [x] Teste patcher com URL local simulada (127.0.0.1:18765, temporária, desligada no fim): friheim-fetch-data descarregou 2,4 GiB em 5s (total 18,6s com hash+extração, 200 ficheiros/2,6 GiB), overlay nosso verificado por SHA-256, mkpatch gerou .thor só com ficheiros nossos (433 B), re-execução idempotente. GUI rpatchur continua bloqueada no CachyOS sem libwebkit2gtk-4.0.
-- [ ] Produção: manifesto assinado Ed25519/minisign, canais stable/beta, rollback, auto-update launcher com helper, hospedagem/CDN só dos nossos ficheiros.
+- [ ] The installable pack is the launcher only: Flatpak/AppImage (Linux), zip (Windows), dmg (macOS), never tar.gz. Do not bundle the client inside the launcher.
+- [ ] On first run/Setup, the launcher downloads in parallel (1) the Friheim client binary from the pinned release and (2) the pinned GRF/data via friheim-fetch-data; it verifies both hashes and only then enables Play.
+- [ ] This replaces/adjusts the earlier client packaging as a separate download (client Flatpak/AppImage/zip/dmg) — revisit when implementing.
 
-## Launcher Flatpak + stack futura (Allan, 2026-12-25)
-- [x] Patcher/launcher em Flatpak: org.friheim.Launcher, runtime GNOME 50, bundle de teste Friheim-Launcher.flatpak (2.832.872 B, SHA-256 aa924a86…91114) em ~/Muse-Workspace/ro-vanilla/, instalado user e smoke/Setup local provados; GUI gráfica por confirmar por Allan (muse-runner sem display).
-- [x] Dependência presa subida: web-view 0.7 (webkit2gtk-4.0 removido) -> wry 0.58/tao 0.38 (webkit2gtk-4.1/libsoup-3), ponte external.invoke mantida, testes 27/27.
-- [ ] Allan testar GUI contra patch server local: contentores friheim-patch-server (:18767) e friheim-iro-test-mirror (:18768) a correr; flatpak install --user --reinstall ~/Muse-Workspace/ro-vanilla/Friheim-Launcher.flatpak && flatpak run org.friheim.Launcher → Setup (aplica .thor + cliente/dados) → Play. Bundle 2,9 MB SHA-256 f9ecec66…adb67e. Document portal não é necessário; muse-shared deve ser grupo suplementar, nunca primário (causa do erro bwrap 2026-12-25); --no-documents-portal é só contorno.
-- [ ] AppImage Linux, zip Windows, dmg macOS do launcher; auto-update: Flatpak via repo remoto Friheim (bundle side-loaded não auto-atualiza), restantes formatos via manifesto assinado+helper+rollback.
-- [ ] Direção futura (Allan 13:16): continuar a subir dependências do launcher e avaliar livrar-se do webview usando stack equivalente à do cliente Rust (winit/wgpu/UI nativa Rust, crates partilhadas com friheim-client/friheim-ui-sdk). Trade-offs: elimina WebKitGTK/GTK e a UI web (index_url/patch server HTML), unifica design system e packaging com o cliente, mas é reescrita da apresentação do launcher (janela, progresso, login, diálogos) e perde reutilização de páginas web do patch server; fazer só quando ui-sdk estabilizar, mantendo BLL/DML do patcher intactas.
+## Self-updating launcher (Allan's design, 2026-12-25 — after verification)
 
-- [x] Patch server em Podman (Allan 13:27): launcher/patch-server/ + contentor local 127.0.0.1:18767, manifesto Ed25519 assinado fora do contentor, pin 20250402 + iRO Dec-25-2026, prova Setup dentro do Flatpak. Produção (hosting/CDN, chave real, repo Flatpak) por decidir.
+- [ ] Signed release manifest (Ed25519/minisign): version, URLs, sizes and SHA-256 per platform; verified at startup.
+- [ ] Parallel download with client/GRF where applicable; staging in a separate folder; a small helper swaps binaries with the launcher closed and relaunches; rollback if the new binary fails to start; never update while the game is running; stable/beta channels later (YAGNI).
+- [ ] Per format: Flatpak updates via the Flatpak repository; AppImage via AppImageUpdate/zsync or file swap; portable Windows zip via helper (a running exe cannot replace itself); macOS dmg via .app swap, with signing/notarisation to handle.
+- [ ] Client and data have their own pinned manifests, separate from the launcher's.
+
+## Friheim-owned UI assets (Allan, 2026-12-25)
+
+- [x] Inventory of the 506 missing UI images + procedural generator + design system in friheim-assets/ui/ (visual clone of the recent UI, original art by code, no Gravity assets copied).
+- [x] select_character_ver3 prototype (36 images) generated and installed as a reversible local overlay on the PC. Await Allan's visual approval before push.
+- [ ] Generate make_character_ver2 (124), then basic_interface/statuswnd/inventory/menu_icon (46), navigation_interface3 (113), refining_renewal/grade_enchant/itemreform (121) and the remaining smaller folders (53+2), measuring dimensions in the client layout per folder.
+- [ ] Missing Lua tables (8): minimal Friheim-authored tables per system the server actually offers; do not generate as art.
+- [x] Version alignment (assessed 2026-12-25, superseded by the 20250402 + iRO Dec-25-2026 pin): previously keep PACKETVER 20220406 with pinned Dec-2018 iRO data (2023 archive); after proven gameplay, evaluate a newer data pin in a reversible A/B test with a new manifest/hash before switching the main pin.
+
+## Maximum version target (Allan, 2026-12-25)
+
+- [x] Reversible A/B (done 2026-12-25, see PROGRESS.md): server PACKETVER 20250402 (define in src/custom/defines_pre.hpp, obfuscation off kept) + client packetver 20250402 + newest iRO data (iRO-Client-Dec-25-2026) in game-data-next/, without touching the then-current pin.
+- [x] Validate in the A/B (login/char/map/walk/tutorial/OpenKore/UI/hashes proven; Allan's visual test + translation against the new System still pending).
+- [x] Switch the main pin to 20250402 + iRO Dec-25-2026 (approved by Allan 2026-12-25 13:29 and executed: main server rebuilt, game-data/ promoted, 2018 data in game-data-2018/ for rollback, new manifest/lock, OpenKore login/char/map on the main stack; Allan's visual test with run-client.sh and translation revalidation against the new System still pending); stretch 20260820 only if there is real gain (today it is just a number, thresholds stop at 20250402).
+
+## Friheim patch server (Allan, 2026-12-25)
+
+- [x] Recommended design accepted: the patch server only serves our own files (UI assets, overlays, client/launcher, signed manifests with official URLs+hashes). Never host/redistribute official GRF/System/BGM/zip or delta patches that reconstruct Gravity files.
+- [x] Patcher test with a simulated local URL (127.0.0.1:18765, temporary, switched off at the end): friheim-fetch-data downloaded 2.4 GiB in 5s (18.6s total with hash+extraction, 200 files/2.6 GiB), our overlay verified by SHA-256, mkpatch generated a .thor with only our files (433 B), re-run idempotent. The rpatchur GUI remains blocked on CachyOS without libwebkit2gtk-4.0.
+- [ ] Production: signed Ed25519/minisign manifest, stable/beta channels, rollback, launcher auto-update with helper, hosting/CDN for our files only.
+
+## Launcher Flatpak + future stack (Allan, 2026-12-25)
+
+- [x] Patcher/launcher in Flatpak: org.friheim.Launcher, GNOME 50 runtime, test bundle Friheim-Launcher.flatpak (2,832,872 B, SHA-256 aa924a86…91114) in ~/Muse-Workspace/ro-vanilla/, user-installed with smoke/Setup proven locally; graphical GUI still to confirm by Allan (muse-runner has no display).
+- [x] Pinned dependency raised: web-view 0.7 (webkit2gtk-4.0 removed) -> wry 0.58/tao 0.38 (webkit2gtk-4.1/libsoup-3), external.invoke bridge kept, tests 27/27.
+- [ ] Allan to test the GUI against the local patch server: friheim-patch-server (:18767) and friheim-iro-test-mirror (:18768) containers running; flatpak install --user --reinstall ~/Muse-Workspace/ro-vanilla/Friheim-Launcher.flatpak && flatpak run org.friheim.Launcher → Setup (applies .thor + client/data) → Play. Bundle 2.9 MB SHA-256 f9ecec66…adb67e. Document portal is not required; muse-shared must be a supplementary group, never primary (cause of the 2026-12-25 bwrap error); --no-documents-portal is only a workaround.
+- [ ] AppImage (Linux), zip (Windows), dmg (macOS) for the launcher; auto-update: Flatpak via a remote Friheim repo (a side-loaded bundle does not auto-update), other formats via signed manifest+helper+rollback.
+- [ ] Future direction (Allan 13:16): keep raising launcher dependencies and evaluate dropping the webview for a stack equivalent to the Rust client's (winit/wgpu/native Rust UI, crates shared with friheim-client/friheim-ui-sdk). Trade-offs: removes WebKitGTK/GTK and the web UI (index_url/patch-server HTML), unifies the design system and packaging with the client, but it is a rewrite of the launcher presentation (window, progress, login, dialogs) and loses reuse of patch-server web pages; do it only when the ui-sdk stabilises, keeping the patcher's BLL/DML intact.
+- [x] Patch server in Podman (Allan 13:27): launcher/patch-server/ + local container 127.0.0.1:18767, Ed25519-signed manifest outside the container, 20250402 + iRO Dec-25-2026 pin, Setup proven inside the Flatpak. Production (hosting/CDN, real key, Flatpak repo) still to decide.

@@ -1,10 +1,19 @@
 # Friheim (umbrella) — agent guide
 
 Friheim is a family of Ragnarok Online Renewal servers: free, no pay-to-win,
-close to kRO. Paces: **Pure** (1–5x), **Swift** (6–20x), **Storm** (50–100x).
+close to kRO. Paces: **Pure**, **Swift**, **Storm** — the 1–5x / 6–20x /
+50–100x figures are internal design bands only. Each server's exact rate
+is set by Friheim and fixed for everyone; players choose a server, never
+an XP rate (no slider, no per-player choice). Player-facing copy says
+"rate set by Friheim" until an exact rate is decided.
 The first server is **Midgard Pure**. This repository is the umbrella: it owns
 the design, the version lock, the self-hosting setup (Docker/Podman Compose +
 MariaDB) and the player-facing overview. It contains no game code of its own.
+
+**Language rule (Allan, 2026-12-25):** Friheim product and repos are
+English-first; translations are generated later from the English source.
+Conversation/memory with Allan stay pt-PT; do not write new product or
+repo text in Portuguese.
 
 ## Boundaries
 
@@ -34,7 +43,7 @@ bump the lock here.
 ## versions.lock.json rules
 
 - `versions.lock.json` is the single source of truth for component versions:
-  repo, branch, pinned commit, `PACKETVER` (20220406), runtime image digest
+  repo, branch, pinned commit, `PACKETVER` (20250402), runtime image digest
   and the locked game-data source/hash once verified.
 - A component change is only "in Friheim" once its commit is pinned here.
   Keep `scripts/setup.sh` and `scripts/verify-versions.sh` in sync with the

@@ -15,7 +15,7 @@ A public, open development project for a Ragnarok Online server that aims to off
 
 Cash-shop style credits are earned consistently through gameplay, distributed globally across content and weighted by difficulty. Payment is optional and is not a subscription. The design goal is simple: playing the game is the way to progress.
 
-Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (Mid, 6–20x) and **Storm** (High, 50–100x). The first server is **Midgard Pure**.
+Friheim is a family of servers by pace: **Pure** (Vanilla), **Swift** (Mid) and **Storm** (High). The first server is **Midgard Pure**. Each server's exact rate is set by Friheim and fixed for everyone on that server — players choose a server, never an XP rate.
 
 > Status: early development. The server is packaged as a Docker image with Linux binaries; the native Rust client, launcher and tools are tracked as upstream repositories below.
 
@@ -34,7 +34,7 @@ Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (M
 | Component | Repository | Branch | Role |
 |---|---|---|---|
 | Client | [admorelli/friheim-client](https://github.com/admorelli/friheim-client) | `main` | Native Rust client |
-| Server | [admorelli/friheim-server](https://github.com/admorelli/friheim-server) | `rustnarok` | rAthena compatible with the client, PACKETVER 20220406 |
+| Server | [admorelli/friheim-server](https://github.com/admorelli/friheim-server) | `rustnarok` | rAthena compatible with the client, PACKETVER 20250402 |
 | Launcher | [admorelli/friheim-launcher](https://github.com/admorelli/friheim-launcher) | `master` | Cross-platform patcher/launcher base |
 | Translation | [admorelli/friheim-translation](https://github.com/admorelli/friheim-translation) | `master` | English translation for kRO Renewal |
 | Tools | [admorelli/friheim-tools](https://github.com/admorelli/friheim-tools) | `develop` | GRF/SPR/ACT tools |
@@ -42,7 +42,7 @@ Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (M
 | Market UI | [admorelli/friheim-market-ui](https://github.com/admorelli/friheim-market-ui) | `main` | Auction House UI plugin — architecture TODO |
 | Assets | [admorelli/friheim-assets](https://github.com/admorelli/friheim-assets) | `main` | Friheim-owned branding, config templates and patches; no Gravity data |
 
-Component versions are locked in [versions.lock.json](versions.lock.json). Game data is player-supplied and never committed; its official source and `data.grf` hash will be locked after the first verified install.
+Component versions are locked in [versions.lock.json](versions.lock.json). Game data is player-supplied and never committed or hosted by Friheim; the pinned source is iRO Dec-25-2026 (PACKETVER 20250402), fetched by `friheim-fetch-data` and verified against the hashes in the lock.
 
 ## Run your own server
 
@@ -80,7 +80,7 @@ Minimal `data/clientinfo.xml`:
     <display>Friheim — Midgard Pure</display>
     <address>127.0.0.1</address>
     <port>6900</port>
-    <packetver>20220406</packetver>
+    <packetver>20250402</packetver>
   </connection>
 </clientinfo>
 ```
@@ -93,7 +93,9 @@ The server is not released as a player download. It runs from this repository wi
 
 ## Design
 
-See [docs/design.md](docs/design.md) for the current design notes and [TODO.md](TODO.md) for pending work and open decisions.
+See [docs/design.md](docs/design.md) for the current design notes, [docs/visual-identity.md](docs/visual-identity.md) for the normative visual identity and [TODO.md](TODO.md) for pending work and open decisions.
+
+Friheim product and repos are English-first; translations are generated later from the English source.
 
 ## Disclaimer
 
