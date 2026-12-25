@@ -1,0 +1,14 @@
+{
+  "groups": { "group:admins": ["admin@example.com"] },
+  "hosts": { "friheim-pc": "100.64.0.1", "admin-vm": "100.64.0.2" },
+  "grants": [
+    { "src": ["group:admins"], "dst": ["*"], "ip": ["*"] },
+    { "src": ["admin-vm"], "dst": ["friheim-pc"], "ip": ["tcp:22"] },
+    { "src": ["autogroup:shared"], "dst": ["friheim-pc"],
+      "ip": ["tcp:6900", "tcp:6121", "tcp:5121", "tcp:18767"] }
+  ],
+  "ssh": [
+    { "action": "accept", "src": ["group:admins"],
+      "dst": ["autogroup:self"], "users": ["autogroup:nonroot", "root"] }
+  ]
+}

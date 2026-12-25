@@ -1,64 +1,70 @@
 # Friheim — Midgard Pure
 
-Estado: conceito em clarificação e implementação inicial, 2026-12-25.
+Status: concept being clarified and initial implementation, 2026-12-25.
 
-## Promessa
+> Language rule (Allan, 2026-12-25): Friheim product and repos are
+> English-first; translations are generated later from the English source.
 
-Experiência vanilla próxima do kRO, free e sem pay-to-win. Progressão ganha-se a jogar; dinheiro real não compra poder.
+## Promise
 
-Família Friheim, por ritmo: **Pure** (Vanilla, 1–5x), **Swift** (Mid, 6–20x) e **Storm** (High, 50–100x). O primeiro servidor é **Midgard Pure**.
+A vanilla experience close to kRO, free and with no pay-to-win. Progression is earned by playing; real money never buys power.
 
-## Modelo económico clarificado
+Friheim family, by pace: **Pure** (Vanilla, design band 1–5x), **Swift** (Mid, design band 6–20x) and **Storm** (High, design band 50–100x). The first server is **Midgard Pure**.
 
-- Pagamento opcional, sem subscrição.
-- Para planeamento financeiro, Allan quer considerar todos os utilizadores como pagantes.
-- Créditos de cash shop ganham-se de forma consistente através do conteúdo, distribuídos globalmente pelo jogo e ponderados pela dificuldade.
-- Ainda por decidir: o que o pagamento opcional compra exatamente; se os créditos podem comprar itens de poder da antiga cash shop; tradabilidade dos créditos e dos itens comprados com créditos.
-- Recomendação registada: pagamento opcional apenas para cosméticos/apoio e conveniência não competitiva; créditos apenas ganhos em jogo, ligados à conta e não negociáveis; teto semanal de créditos eficazes com catch-up, em vez de limitar horas de jogo.
+**Rates are set by Friheim, not chosen by the player** (Allan, 2026-12-25): The ranges are internal design bands for Friheim to choose from: each server's exact XP/drop rate is set by Friheim and fixed for everyone on that server. Players choose a server, never an XP rate — there is no rate slider or per-player rate choice. Until an exact rate is decided, player-facing copy says "rate set by Friheim", not a range.
 
-## Multi-conta: anti-abuso suave
+## Economic model, clarified
 
-Decisão de Allan: abordagem suave, com formulário de registo para exceções, apenas em inglês, múltiplos avisos antes de bans temporários progressivos, terminando em ban permanente para abuso repetido.
+- Optional payment, no subscription.
+- For financial planning, Allan wants to consider all users as payers.
+- Cash-shop credits are earned consistently through content, distributed globally across the game and weighted by difficulty.
+- Still to decide: exactly what the optional payment buys; whether credits can buy power items from the old cash shop; tradability of credits and of items bought with credits.
+- Recorded recommendation: optional payment only for cosmetics/support and non-competitive convenience; credits earned in game only, account-bound and non-tradable; a weekly cap on effective credits with catch-up, instead of limiting play hours.
 
-Princípios de desenho:
+## Multi-account: soft anti-abuse
 
-- Desencorajar por desenho, não por vigilância pesada: créditos ligados à conta, itens de poder comprados com créditos ligados à conta/personagem, slots de personagem generosos, storage partilhado, recompensas por participação real e limites razoáveis a sessões simultâneas.
-- Exceções legítimas por formulário em inglês: agregado familiar com IP partilhado, jogadores no mesmo alojamento, necessidades de acessibilidade, recuperação de conta e casos semelhantes. Pedir apenas os dados mínimos necessários.
-- Escada de sanções proposta: aviso educativo, aviso formal, congelamento temporário de créditos, ban temporário curto, ban temporário mais longo, ban permanente. Cada passo com motivo registado e possibilidade de recurso pelo formulário em inglês.
-- Punir abuso demonstrado — furar tetos, farm sincronizado, transferência sistemática para uma conta principal, bots ou RMT — e não a mera existência de contas no mesmo IP.
+Allan's decision: a soft approach, with a registration form for exceptions, in English only, multiple warnings before progressive temporary bans, ending in a permanent ban for repeated abuse.
 
-## Mercado e alt vending
+Design principles:
 
-Decisão de Allan: mecanismo próprio de Auction House substitui alt vending.
+- Discourage by design, not by heavy surveillance: account-bound credits, power items bought with credits bound to account/character, generous character slots, shared storage, rewards for real participation and reasonable limits on simultaneous sessions.
+- Legitimate exceptions via the English form: household with a shared IP, players in the same lodging, accessibility needs, account recovery and similar cases. Ask only for the minimum data needed.
+- Proposed sanction ladder: educational warning, formal warning, temporary credit freeze, short temporary ban, longer temporary ban, permanent ban. Each step with a recorded reason and the possibility of appeal via the English form.
+- Punish demonstrated abuse — breaking caps, synchronised farming, systematic transfer to a main account, bots or RMT — not the mere existence of accounts on the same IP.
 
-Desenho recomendado:
+## Market and alt vending
 
-- Uma única montra por conta, acessível nas cidades principais, com vendas e ordens de compra enquanto o jogador está offline. Isto remove a necessidade de personagens Merchant paradas e de contas secundárias para vending.
-- Limite de anúncios por conta, não por personagem; duração limitada dos anúncios; taxa de anúncio e imposto de venda em zeny como sink económico.
-- Pesquisa por item, cartas/enchants, refinamento e preço; histórico recente de preços para reduzir scams e manipulação.
-- Itens ligados à conta, incluindo poder comprado com créditos, não podem ser anunciados. Créditos não são negociáveis nem compráveis no mercado.
-- Preservar identidade Merchant sem recriar alt vending: skills de Merchant podem reduzir taxas ou aumentar anúncios dentro de limites modestos, sem vantagem exclusiva de acesso ao mercado.
-- Entrega por correio/storage da conta, com registo de transações para auditoria anti-RMT e anti-duplicação.
-- Desvio consciente ao vanilla: Auction House é QoL moderno; deve ser apresentado como tal, não como fidelidade ao kRO.
-- Estado técnico verificado em 2026-12-25: o rAthena escolhido traz o Auction System legacy oficial (backend, SQL e NPCs), mas desligado por omissão, com limites de 5 itens/bids por personagem, duração de 1–48 horas, taxa de 12.000 zeny/hora e preço máximo de 500M. O cliente Rust não tem janela de auction. É base reaproveitável de escrow/mail, não a Auction House moderna acima; é preciso UI própria e extensão do modelo para preço fixo, buy orders, montra por conta, stacks e histórico.
+Allan's decision: a custom Auction House mechanism replaces alt vending.
+
+Recommended design:
+
+- One single storefront per account, accessible in the main cities, with sales and buy orders while the player is offline. This removes the need for parked Merchant characters and secondary vending accounts.
+- Listing limit per account, not per character; limited listing duration; listing fee and sales tax in zeny as an economic sink.
+- Search by item, cards/enchants, refinement and price; recent price history to reduce scams and manipulation.
+- Account-bound items, including power bought with credits, cannot be listed. Credits are neither tradable nor buyable on the market.
+- Preserve Merchant identity without recreating alt vending: Merchant skills can reduce fees or increase listings within modest limits, with no exclusive market-access advantage.
+- Delivery by mail/account storage, with a transaction log for anti-RMT and anti-duplication auditing.
+- A conscious deviation from vanilla: the Auction House is modern QoL; it must be presented as such, not as kRO fidelity.
+- Technical status verified on 2026-12-25: the chosen rAthena ships the official legacy Auction System (backend, SQL and NPCs), but disabled by default, with limits of 5 items/bids per character, 1–48 hour duration, a 12,000 zeny/hour fee and a 500M maximum price. The Rust client has no auction window. It is a reusable escrow/mail base, not the modern Auction House above; a custom UI and a model extension for fixed price, buy orders, per-account storefront, stacks and history are needed.
 
 ## Teleporter
 
-Decisão de Allan em 2026-12-25: teleporter limitado, com desbloqueio.
+Allan's decision on 2026-12-25: a limited teleporter, with unlock.
 
-- Cidades principais.
-- Entradas de dungeon apenas; nunca interiores, pisos avançados ou salas de MVP.
-- Fields comuns em lista curada de hubs de leveling muito usados ou remotos.
-- Desbloqueio por descoberta na conta: a primeira viagem faz-se pelos meios normais; depois o destino fica disponível.
-- Custo pequeno em zeny por distância/nível, com cidades baratas ou grátis para níveis baixos.
-- Sem atalhos para castelos WoE, interiores de instâncias, mapas bloqueados por quest ou requisitos de acesso por cumprir.
+- Main cities.
+- Dungeon entrances only; never interiors, advanced floors or MVP rooms.
+- Common fields on a curated list of heavily used or remote levelling hubs.
+- Account-wide discovery unlock: the first trip is made by normal means; after that the destination stays available.
+- Small zeny cost by distance/level, with cities cheap or free for low levels.
+- No shortcuts to WoE castles, instance interiors, quest-locked maps or unmet access requirements.
 
-## Decisões em aberto
+## Open decisions
 
-1. O que compra o pagamento opcional: cosméticos/apoio, conveniência, créditos ou outra vantagem.
-2. Créditos compram poder da antiga cash shop ou apenas cosméticos/conveniência.
-3. Episódio/mecânica alvo e grau de proximidade ao kRO atual.
-4. Rates e ritmo de progressão.
-5. Cliente: oficial patched, rustnarok-client, ou ambos.
-6. Teto semanal de créditos, catch-up e ponderação por dificuldade em créditos/hora esperados.
-7. Língua do servidor e da comunidade; o formulário de exceções será apenas em inglês.
+1. What the optional payment buys: cosmetics/support, convenience, credits or another advantage.
+2. Whether credits buy power from the old cash shop or only cosmetics/convenience.
+3. Target episode/mechanics and degree of closeness to current kRO.
+4. Rates and progression pace.
+5. Client: patched official, rustnarok-client, or both.
+6. Weekly credit cap, catch-up and difficulty weighting in expected credits/hour.
+7. Server and community language; the exceptions form will be English-only.
+   (Product and repos are English-first per Allan, 2026-12-25.)

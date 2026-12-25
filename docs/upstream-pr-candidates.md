@@ -1,14 +1,15 @@
-# Friheim — candidatos a contribuições upstream (PR)
+# Friheim — upstream contribution candidates (PRs)
 
-Lista inicial compilada em 2026-12-25 a partir dos patches reais sobre cada
-upstream (commits nos forks `admorelli/*` e diffs locais ainda não publicados
-no PC, confirmados por leitura dos ficheiros e pelo `PROGRESS.md`; testes
-citados são os registados nesse progresso). Nenhum PR/issue foi aberto a
-partir desta lista — é só inventário e priorização para decisão do Allan.
+Initial list compiled on 2026-12-25 from the real patches on each
+upstream (commits in the `admorelli/*` forks and local diffs not yet
+published on the PC, confirmed by reading the files and `PROGRESS.md`;
+cited tests are those recorded in that progress log). No PR/issue was
+opened from this list — it is only inventory and prioritisation for
+Allan's decision.
 
-Forks e upstreams:
+Forks and upstreams:
 
-| Fork Friheim | Upstream |
+| Friheim fork | Upstream |
 |---|---|
 | `admorelli/friheim-client` | `kindraywind/rustnarok-client` |
 | `admorelli/friheim-server` | `kindraywind/rathena` (branch `rustnarok`) |
@@ -16,250 +17,255 @@ Forks e upstreams:
 | `admorelli/friheim-translation` | `llchrisll/ROenglishRE` |
 | `admorelli/friheim-tools` | `zhaori96/ro-toolkit` |
 
-## Regra de divulgação (obrigatória)
+## Disclosure rule (mandatory)
 
-Qualquer PR, issue ou commit enviado para um projeto upstream declara sempre
-a assistência de IA, sem exceção e sem a esconder em rodapés vagos. Frase
-canónica:
+Any PR, issue or commit sent to an upstream project always declares AI
+assistance, without exception and without hiding it in vague footers.
+Canonical sentence:
 
 > Prepared with AI assistance (Muse) and reviewed by the author.
 
-A divulgação vai no corpo da descrição do PR/issue (e, quando o projeto o
-aceitar, como trailer `Co-authored-by` ou nota no commit). O autor humano
-(Allan) revê, testa e assume o patch antes de submeter; a IA não submete
-nada em nome próprio.
+The disclosure goes in the body of the PR/issue description (and, when
+the project accepts it, as a `Co-authored-by` trailer or a note in the
+commit). The human author (Allan) reviews, tests and owns the patch
+before submitting; the AI submits nothing in its own name.
 
-### Modelo curto de descrição de PR
+### Short PR description template
 
 ```markdown
 ## Problem
-<o que está partido/desatualizado, com evidência: erro, versões, plataforma>
+<what is broken/outdated, with evidence: error, versions, platform>
 
 ## Change
-<o que o patch faz, em 2–4 linhas; o que deliberadamente NÃO faz>
+<what the patch does, in 2–4 lines; what it deliberately does NOT do>
 
 ## Tests
-<comandos corridos e resultado; fixtures cobertas>
+<commands run and result; fixtures covered>
 
 Prepared with AI assistance (Muse) and reviewed by the author.
 ```
 
-## Tabela-resumo (ordenada por valor/risco)
+## Summary table (ordered by value/risk)
 
-| # | Título proposto (EN) | Upstream | Tamanho | Risco | Aceitação provável | Estado |
+| # | Proposed title (EN) | Upstream | Size | Risk | Likely acceptance | Status |
 |---|---|---|---|---|---|---|
-| 1 | Fix build on current Rust: disambiguate `advisory_lock::AdvisoryFileLock::try_lock` | L1nkZ/rpatchur | ~3 linhas | Mínimo | Alta | **preparado** — branch `pr/fix-try-lock` (`6ff6179`) no fork, testes 23/23, texto em `PR-TEXTS-rpatchur.md`, aberto em 2026-12-25 |
-| 2 | gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers | L1nkZ/rpatchur | Médio | Baixo–médio (formato) | Média–alta | **preparado** — branch `pr/gruf-drop-nom-bincode-encoding` (`aeea319`) no fork, 17/17 testes gruf, texto em `PR-TEXTS-rpatchur.md`, aberto em 2026-12-25 |
-| 3 | Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021 | L1nkZ/rpatchur | Grande | Médio | Média | **preparado** — branch `pr/update-dependencies` (`5002c2b`, 3 commits testados sobre o commit do nº 1) no fork, 23/23 testes por commit, texto em `PR-TEXTS-rpatchur.md`, aberto em 2026-12-25 |
-| 4 | Add Docker Compose self-hosting example for the rustnarok branch | kindraywind/rathena | ~180 linhas novas | Baixo | Média | candidato (genericizar antes) |
-| 5 | Document a Setup-hook example for fetching pinned game data | L1nkZ/rpatchur | Pequeno (docs/exemplo) | Mínimo | Média | candidato (só exemplo genérico) |
-| 6 | Release packaging: Flatpak/AppImage for Linux, dmg for macOS | kindraywind/rustnarok-client | ~140 linhas CI/packaging | Médio (não testado c/ GRF) | Média–baixa | candidato (issue primeiro) |
-| 7 | Refresh Cargo.lock to latest compatible versions | kindraywind/rustnarok-client | Lockfile | Mínimo | Baixa–média (valor baixo) | candidato fraco |
-| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Pequeno, por fazer | Médio | Média | futuro (patch ainda não existe) |
+| 1 | Fix build on current Rust: disambiguate `advisory_lock::AdvisoryFileLock::try_lock` | L1nkZ/rpatchur | ~3 lines | Minimal | High | **prepared** — branch `pr/fix-try-lock` (`6ff6179`) in the fork, tests 23/23, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
+| 2 | gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers | L1nkZ/rpatchur | Medium | Low–medium (format) | Medium–high | **prepared** — branch `pr/gruf-drop-nom-bincode-encoding` (`aeea319`) in the fork, 17/17 gruf tests, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
+| 3 | Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021 | L1nkZ/rpatchur | Large | Medium | Medium | **prepared** — branch `pr/update-dependencies` (`5002c2b`, 3 commits tested on top of #1's commit) in the fork, 23/23 tests per commit, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
+| 4 | Add Docker Compose self-hosting example for the rustnarok branch | kindraywind/rathena | ~180 new lines | Low | Medium | candidate (genericise first) |
+| 5 | Document a Setup-hook example for fetching pinned game data | L1nkZ/rpatchur | Small (docs/example) | Minimal | Medium | candidate (generic example only) |
+| 6 | Release packaging: Flatpak/AppImage for Linux, dmg for macOS | kindraywind/rustnarok-client | ~140 lines CI/packaging | Medium (not tested with GRF) | Medium–low | candidate (issue first) |
+| 7 | Refresh Cargo.lock to latest compatible versions | kindraywind/rustnarok-client | Lockfile | Minimal | Low–medium (low value) | weak candidate |
+| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | future (patch does not exist yet) |
 
 ---
 
 ## 1. Fix build on current Rust: disambiguate `advisory_lock::AdvisoryFileLock::try_lock`
 
 - **Upstream:** `L1nkZ/rpatchur`
-- **Problema:** em Rust atual, `std::fs::File::try_lock` (estabilizado depois
-  do código de 2021) sombreia o método do trait `AdvisoryFileLock`; a chamada
-  `lock_file.try_lock(FileLockMode::Exclusive)` deixa de compilar (E0061).
-  Confirmado ao compilar o launcher em contentor Ubuntu 22.04 com Rust stable
-  atual (2026-12-25).
-- **Patch nosso:** qualificar as chamadas em `rpatchur/src/patcher/core.rs`:
-  `<_ as advisory_lock::AdvisoryFileLock>::try_lock(&lock_file, …)` e o mesmo
-  para `unlock` (3 sítios, linhas 86/122/170 na cópia local).
-- **Tamanho/risco:** ~3 linhas, comportamento idêntico. Risco mínimo.
-- **Testes:** workspace compila e 23/23 testes passam (17 gruf + 6 rpatchur)
-  com o patch aplicado.
-- **Estado:** preparado em 2026-12-25 — branch `pr/fix-try-lock` (`6ff6179`)
-  sobre `master` upstream `21a5482`, pushed para `admorelli/friheim-launcher`,
-  sem arrastar dependências. Testes reais no contentor (rustc 1.101.0):
-  23/23, com bump temporário não commitado de openssl/openssl-sys só para a
-  suite correr (o pin antigo não compila contra OpenSSL atual — declarado no
-  texto do PR). Sem duplicado upstream (verificado 2026-12-25).
-- **Próximo passo:** Allan aprovar o texto em `PR-TEXTS-rpatchur.md` e abrir
-  o PR (primeiro dos três).
+- **Problem:** on current Rust, `std::fs::File::try_lock` (stabilised after
+  the 2021 code) shadows the `AdvisoryFileLock` trait method; the call
+  `lock_file.try_lock(FileLockMode::Exclusive)` no longer compiles (E0061).
+  Confirmed building the launcher in an Ubuntu 22.04 container with current
+  Rust stable (2026-12-25).
+- **Our patch:** qualify the calls in `rpatchur/src/patcher/core.rs`:
+  `<_ as advisory_lock::AdvisoryFileLock>::try_lock(&lock_file, …)` and the
+  same for `unlock` (3 sites, lines 86/122/170 in the local copy).
+- **Size/risk:** ~3 lines, identical behaviour. Minimal risk.
+- **Tests:** workspace compiles and 23/23 tests pass (17 gruf + 6 rpatchur)
+  with the patch applied.
+- **Status:** prepared on 2026-12-25 — branch `pr/fix-try-lock` (`6ff6179`)
+  on upstream `master` `21a5482`, pushed to `admorelli/friheim-launcher`,
+  without dragging in dependencies. Real tests in the container (rustc
+  1.101.0): 23/23, with a temporary uncommitted openssl/openssl-sys bump
+  just so the suite runs (the old pin does not compile against current
+  OpenSSL — declared in the PR text). No upstream duplicate (verified
+  2026-12-25).
+- **Next step:** Allan approves the text in `PR-TEXTS-rpatchur.md` and opens
+  the PR (first of the three).
 
 ## 2. gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers
 
 - **Upstream:** `L1nkZ/rpatchur` (crate `gruf`)
-- **Problema:** `gruf` dependia de crates paradas/antigas: `nom 5.1`,
+- **Problem:** `gruf` depended on stalled/old crates: `nom 5.1`,
   `bincode 1.2`, `encoding 0.2`, `crc 1.8`, `thiserror 1.0`, `serde` derive —
-  peso e risco de manutenção para parsers binários simples.
-- **Patch nosso:** parsers/serialização manuais little-endian (formato GRF/THOR
-  inalterado), `encoding_rs 0.8` no lugar de `encoding`, `crc 3`,
-  `thiserror 2`, remoção de `nom`/`bincode`/`serde` do `gruf`, edition 2021,
-  dev-deps atualizadas (`twox-hash 2`, `hex-literal 1`). Confirmado no
-  `gruf/Cargo.toml` local: restam só `flate2`, `encoding_rs`, `crc`,
-  `thiserror`.
-- **Tamanho/risco:** médio (toca parsers de formato). Risco baixo–médio:
-  mitigado por fixtures.
-- **Testes:** 17 testes do `gruf` a passar, incluindo fixtures GRF
-  1.02/1.03/2.0 e THOR e verificação CRC/integridade; `mkpatch` gera `.thor`
-  válido (smoke test registado).
-- **Estado:** preparado em 2026-12-25, após Allan entender e aprovar a
-  preparação (pausa inicial levantada às 11:22 WET) — branch
-  `pr/gruf-drop-nom-bincode-encoding` (`aeea319`) sobre `master` upstream,
-  pushed para o fork. Testes reais no contentor: 17/17 gruf (fixtures
-  GRF/THOR, CRC) + mkpatch a compilar. Texto honesto sobre a alternativa
-  (atualizar o nom) em `PR-TEXTS-rpatchur.md`. Sem duplicado upstream.
-- **Próximo passo:** Allan aprovar o texto e abrir o PR; se o maintainer
-  preferir, parte-se em bumps mecânicos vs remoção de parsers.
+  weight and maintenance risk for simple binary parsers.
+- **Our patch:** manual little-endian parsers/serialisation (GRF/THOR format
+  unchanged), `encoding_rs 0.8` instead of `encoding`, `crc 3`,
+  `thiserror 2`, removal of `nom`/`bincode`/`serde` from `gruf`, edition
+  2021, updated dev-deps (`twox-hash 2`, `hex-literal 1`). Confirmed in the
+  local `gruf/Cargo.toml`: only `flate2`, `encoding_rs`, `crc`,
+  `thiserror` remain.
+- **Size/risk:** medium (touches format parsers). Low–medium risk:
+  mitigated by fixtures.
+- **Tests:** 17 `gruf` tests passing, including GRF 1.02/1.03/2.0 and THOR
+  fixtures and CRC/integrity checks; `mkpatch` generates a valid `.thor`
+  (recorded smoke test).
+- **Status:** prepared on 2026-12-25, after Allan understood and approved
+  the preparation (initial pause lifted at 11:22 WET) — branch
+  `pr/gruf-drop-nom-bincode-encoding` (`aeea319`) on upstream `master`,
+  pushed to the fork. Real tests in the container: 17/17 gruf (GRF/THOR
+  fixtures, CRC) + mkpatch compiling. Honest text about the alternative
+  (updating nom) in `PR-TEXTS-rpatchur.md`. No upstream duplicate.
+- **Next step:** Allan approves the text and opens the PR; if the maintainer
+  prefers, split into mechanical bumps vs parser removal.
 
 ## 3. Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021
 
 - **Upstream:** `L1nkZ/rpatchur` (`rpatchur` + `mkpatch`)
-- **Problema:** dependências diretas de 2021: `reqwest 0.11` (arrastava
-  OpenSSL — `openssl-sys 0.9.63` nem compila contra OpenSSL 4.1.1 do CachyOS;
-  confirmado), `structopt 0.3`/clap 2, `serde_yaml 0.8`, `open 1.7`,
-  `flume 0.10`, `simple_logger 1.11`, `tinyfiledialogs 3.3`, edition 2018.
-- **Patch nosso:** `reqwest 0.13` com rustls/platform-verifier (OpenSSL sai
-  do grafo), `clap 4` derive no lugar de `structopt`, `serde_yaml 0.9`,
+- **Problem:** direct dependencies from 2021: `reqwest 0.11` (dragged in
+  OpenSSL — `openssl-sys 0.9.63` does not even compile against CachyOS's
+  OpenSSL 4.1.1; confirmed), `structopt 0.3`/clap 2, `serde_yaml 0.8`,
+  `open 1.7`, `flume 0.10`, `simple_logger 1.11`, `tinyfiledialogs 3.3`,
+  edition 2018.
+- **Our patch:** `reqwest 0.13` with rustls/platform-verifier (OpenSSL leaves
+  the graph), `clap 4` derive instead of `structopt`, `serde_yaml 0.9`,
   `open 5`, `flume 0.12`, `simple_logger 5`, `tinyfiledialogs 3.9`,
   `url 2.5`, `scopeguard 1.2`, `walkdir 3`, `httptest 0.16` (dev), edition
-  2021, `resolver = "2"` no workspace. Confirmado nos `Cargo.toml` locais.
-  `web-view 0.7.3` foi **mantido** deliberadamente: migração para wry/tao
-  (WebKitGTK 4.1) é trabalho maior, avaliado e documentado, não feito — não
-  entra neste PR.
-- **Tamanho/risco:** grande em linhas (Cargo.lock + adaptações de API CLI/
-  YAML). Risco médio: comportamento CLI deve manter-se; YAML de config é
-  superfície de compatibilidade.
-- **Testes:** build release em contentor OK (`rpatchur` 7,3 MB, `mkpatch`
-  1,3 MB), 23/23 testes, incluindo download de 200 MiB via httptest com
-  reqwest 0.13. Ressalva honesta para a descrição: o GUI continua a exigir
-  `libwebkit2gtk-4.0` (não arranca nativo no CachyOS atual) — pré-existente,
-  não regressão.
-- **Estado:** preparado em 2026-12-25 — branch `pr/update-dependencies`
-  (`5002c2b`) sobre o commit do nº 1 (stacked; sem ele não compila em Rust
-  atual), pushed para o fork. Três commits lógicos, cada um testado no
-  contentor com 23/23: (a) reqwest 0.13/rustls + open 5 + serde_yaml 0.9,
-  (b) structopt→clap 4, (c) edition 2021/resolver 2/bumps mecânicos.
-  OpenSSL C sai do grafo (resta openssl-probe). Texto referencia a issue
-  #38 e nota que o PR #47 (dependabot openssl) fica obsoleto; oferece
-  partir em PRs separados se o maintainer preferir. Sem duplicado upstream.
-- **Próximo passo:** Allan aprovar o texto em `PR-TEXTS-rpatchur.md`; abrir
-  depois do nº 1. Conflito esperado com o nº 2 só no `Cargo.lock`.
+  2021, `resolver = "2"` in the workspace. Confirmed in the local
+  `Cargo.toml` files. `web-view 0.7.3` was **kept** deliberately: migrating
+  to wry/tao (WebKitGTK 4.1) is larger work, assessed and documented, not
+  done — it is not part of this PR.
+- **Size/risk:** large in lines (Cargo.lock + CLI/YAML API adaptations).
+  Medium risk: CLI behaviour must be preserved; config YAML is a
+  compatibility surface.
+- **Tests:** release build in container OK (`rpatchur` 7.3 MB, `mkpatch`
+  1.3 MB), 23/23 tests, including a 200 MiB download via httptest with
+  reqwest 0.13. Honest caveat for the description: the GUI still requires
+  `libwebkit2gtk-4.0` (does not start natively on current CachyOS) —
+  pre-existing, not a regression.
+- **Status:** prepared on 2026-12-25 — branch `pr/update-dependencies`
+  (`5002c2b`) on top of #1's commit (stacked; without it, it does not
+  compile on current Rust), pushed to the fork. Three logical commits,
+  each tested in the container with 23/23: (a) reqwest 0.13/rustls +
+  open 5 + serde_yaml 0.9, (b) structopt→clap 4, (c) edition 2021/resolver
+  2/mechanical bumps. C OpenSSL leaves the graph (openssl-probe remains).
+  The text references issue #38 and notes that PR #47 (dependabot openssl)
+  becomes obsolete; it offers to split into separate PRs if the maintainer
+  prefers. No upstream duplicate.
+- **Next step:** Allan approves the text in `PR-TEXTS-rpatchur.md`; open
+  after #1. Expected conflict with #2 only in `Cargo.lock`.
 
 ## 4. Add Docker Compose self-hosting example for the rustnarok branch
 
 - **Upstream:** `kindraywind/rathena`, branch `rustnarok`
-- **Problema:** a branch não traz forma pronta de subir login/char/map/web +
-  MariaDB em contentores Linux; quem quer testar com o rustnarok-client monta
-  tudo à mão.
-- **Patch nosso:** `docker/Dockerfile.server` (30 linhas, binários Linux
-  x86-64, user não-root), `docker/entrypoint.sh` (97 linhas), Compose com
-  MariaDB 11.4, init SQL de `sql-files`, portas 6900/6121/5121/8888 só em
-  `127.0.0.1`. Hoje vive no umbrella Friheim, não no fork do servidor.
-- **Tamanho/risco:** ~180 linhas novas, zero alterações ao código C++.
-  Risco baixo.
-- **Testes:** imagem compilada e servidores arrancados localmente com portas
-  verificadas (2026-12-25); HEALTHCHECK ignorado em formato OCI (aviso
-  Podman) — declarar na descrição.
-- **Estado:** candidato **após genericizar**: remover nome/defaults Friheim
-  (`SERVER_NAME=Midgard Pure`, passwords de teste), parametrizar por `.env`.
-  Sem isso é específico nosso e não deve ir.
-- **Próximo passo:** versão genérica em branch do fork + PR para a branch
-  `rustnarok` (não para o rAthena principal, onde não se aplica).
+- **Problem:** the branch ships no ready way to bring up
+  login/char/map/web + MariaDB in Linux containers; anyone wanting to test
+  with rustnarok-client assembles everything by hand.
+- **Our patch:** `docker/Dockerfile.server` (30 lines, Linux x86-64
+  binaries, non-root user), `docker/entrypoint.sh` (97 lines), Compose with
+  MariaDB 11.4, init SQL from `sql-files`, ports 6900/6121/5121/8888 only on
+  `127.0.0.1`. Today it lives in the Friheim umbrella, not in the server
+  fork.
+- **Size/risk:** ~180 new lines, zero changes to the C++ code. Low risk.
+- **Tests:** image built and servers started locally with verified ports
+  (2026-12-25); HEALTHCHECK ignored in OCI format (Podman warning) —
+  declare it in the description.
+- **Status:** candidate **after genericising**: remove Friheim name/defaults
+  (`SERVER_NAME=Midgard Pure`, test passwords), parameterise via `.env`.
+  Without that it is specific to us and must not go.
+- **Next step:** generic version on a fork branch + PR to the `rustnarok`
+  branch (not to mainline rAthena, where it does not apply).
 
 ## 5. Document a Setup-hook example for fetching pinned game data
 
 - **Upstream:** `L1nkZ/rpatchur`
-- **Problema:** o rpatchur tem botão Setup (`setup.path/arguments`) mas nenhum
-  exemplo de o usar para obter dados do jogo de forma reproduzível (download
-  com retoma + verificação de hash + extração seletiva).
-- **Patch nosso:** crate `friheim-fetch-data` (~490 linhas em 4 módulos:
-  download com retoma Range, MD5/SHA1 pinados em manifesto TOML, extração
-  seletiva 7z) + `examples/friheim/rpatchur.yml` a ligá-la ao Setup.
-  Compilada e testada (3 testes, `--check` com exit 2 em pasta vazia,
-  binário nativo OK).
-- **Tamanho/risco:** a crate é específica Friheim (manifesto iRO arquivado,
-  nome, destino `game-data/`) — **não** propor a crate ao upstream. O
-  candidato é só um exemplo/documentação genérica do padrão Setup-hook.
-- **Testes:** os da nossa tool; o exemplo em si é docs.
-- **Estado:** candidato fraco/médio, apenas como exemplo genérico sem marca
-  Friheim nem URL de dados.
-- **Próximo passo:** decidir se vale o esforço; em alternativa, fica só nosso
-  e documentado no umbrella.
+- **Problem:** rpatchur has a Setup button (`setup.path/arguments`) but no
+  example of using it to obtain game data reproducibly (resumable download
+  + hash verification + selective extraction).
+- **Our patch:** `friheim-fetch-data` crate (~490 lines in 4 modules:
+  resumable Range download, MD5/SHA1 pinned in a TOML manifest, selective
+  7z extraction) + `examples/friheim/rpatchur.yml` wiring it to Setup.
+  Built and tested (3 tests, `--check` with exit 2 on an empty folder,
+  native binary OK).
+- **Size/risk:** the crate is Friheim-specific (archived iRO manifest, name,
+  `game-data/` destination) — do **not** propose the crate upstream. The
+  candidate is only a generic example/documentation of the Setup-hook
+  pattern.
+- **Tests:** those of our tool; the example itself is docs.
+- **Status:** weak/medium candidate, only as a generic example with no
+  Friheim branding and no data URL.
+- **Next step:** decide whether it is worth the effort; alternatively it
+  stays ours only, documented in the umbrella.
 
 ## 6. Release packaging: Flatpak/AppImage for Linux, dmg for macOS
 
 - **Upstream:** `kindraywind/rustnarok-client`
-- **Problema:** releases upstream entregam Linux como `.tar.gz` (e zip
-  Windows/macOS), fricção para jogadores Linux/macOS.
-- **Patch nosso:** workflow de release alterado no fork (commit `2713fef`):
-  Linux Flatpak + AppImage, Windows zip, macOS `.dmg` com `Friheim.app`;
-  manifesto Flatpak + `.desktop` em `packaging/`. Sem dados do jogo incluídos.
-- **Tamanho/risco:** ~140 linhas CI/packaging. Risco médio: **ainda não
-  testado ponta a ponta com GRF real**, sem assinatura Windows/notarização
-  macOS; branding Friheim em todo o lado.
-- **Testes:** nenhum de runtime ainda — declarar isso. Upstream está ativo
-  (PR #1635 recente), logo padrão de qualidade é mais alto.
-- **Estado:** candidato **só depois de** (a) testar Flatpak/AppImage com dados
-  reais e (b) desmarcar (app-id/nomes parametrizáveis). Antes disso, abrir
-  issue a perguntar interesse é o passo certo.
-- **Próximo passo:** issue de proposta com divulgação de IA; PR apenas com
-  sinal verde e testes reais.
+- **Problem:** upstream releases ship Linux as `.tar.gz` (and Windows/macOS
+  zip), friction for Linux/macOS players.
+- **Our patch:** release workflow changed in the fork (commit `2713fef`):
+  Linux Flatpak + AppImage, Windows zip, macOS `.dmg` with `Friheim.app`;
+  Flatpak manifest + `.desktop` in `packaging/`. No game data included.
+- **Size/risk:** ~140 lines CI/packaging. Medium risk: **not yet tested end
+  to end with a real GRF**, no Windows signing/macOS notarisation; Friheim
+  branding everywhere.
+- **Tests:** no runtime tests yet — declare that. Upstream is active
+  (recent PR #1635), so the quality bar is higher.
+- **Status:** candidate **only after** (a) testing Flatpak/AppImage with
+  real data and (b) de-branding (parameterisable app-id/names). Before
+  that, opening an issue to ask about interest is the right step.
+- **Next step:** proposal issue with AI disclosure; PR only with a green
+  light and real tests.
 
 ## 7. Refresh Cargo.lock to latest compatible versions
 
 - **Upstream:** `kindraywind/rustnarok-client`
-- **Problema:** lockfile atrás das versões compatíveis mais altas.
-- **Patch nosso:** `cargo update` completo (70 pacotes transitivos, 321→315
-  pacotes), sem tocar `Cargo.toml`; build release OK (31,0 MB). Só
-  `Cargo.lock` alterado localmente, sem push.
-- **Tamanho/risco:** lockfile apenas, risco mínimo.
-- **Testes:** build release no PC.
-- **Estado:** candidato fraco — valor baixo para um upstream ativo que
-  atualiza dependências sozinho; pode ser ruído. Só vale se agrupado com
-  algo substantivo ou se o lockfile upstream estiver mesmo velho na altura.
-- **Próximo passo:** provavelmente não submeter isolado.
+- **Problem:** lockfile behind the highest compatible versions.
+- **Our patch:** full `cargo update` (70 transitive packages, 321→315
+  packages), without touching `Cargo.toml`; release build OK (31.0 MB).
+  Only `Cargo.lock` changed locally, not pushed.
+- **Size/risk:** lockfile only, minimal risk.
+- **Tests:** release build on the PC.
+- **Status:** weak candidate — low value for an active upstream that updates
+  dependencies itself; it may be noise. Only worth it grouped with
+  something substantive or if the upstream lockfile is really old at the
+  time.
+- **Next step:** probably do not submit on its own.
 
-## 8. Bump wgpu 30 → 31 (TextureDescriptor field) — futuro
+## 8. Bump wgpu 30 → 31 (TextureDescriptor field) — future
 
 - **Upstream:** `kindraywind/rustnarok-client`
-- **Problema:** `wgpu 31.0.1` acrescenta o campo
-  `texture_binding_view_dimension` a `TextureDescriptor`; o cliente não
-  compila (4× E0063 em `render.rs`/`world.rs`, confirmado 2026-12-25).
-  Revertido para wgpu 30 no nosso lado.
-- **Patch:** ainda não existe — é trabalho futuro de adaptação nos 4 sítios.
-  Idem `objc2`/`objc2-app-kit`/`objc2-foundation` (macOS-only, alinhados com
-  winit 0.30.13; bump recusado por não ser verificável em Linux).
-- **Estado:** futuro. Se formos nós a fazer o bump wgpu 31, é um PR genuíno e
-  bem-vindo em princípio; até lá, no máximo uma issue a registar o bloqueio
-  com o erro exato.
-- **Próximo passo:** nenhum agora; reavaliar quando o cliente estiver a
-  correr com dados reais.
+- **Problem:** `wgpu 31.0.1` adds the `texture_binding_view_dimension` field
+  to `TextureDescriptor`; the client does not compile (4× E0063 in
+  `render.rs`/`world.rs`, confirmed 2026-12-25). Reverted to wgpu 30 on our
+  side.
+- **Patch:** does not exist yet — it is future adaptation work at the 4
+  sites. Likewise `objc2`/`objc2-app-kit`/`objc2-foundation` (macOS-only,
+  aligned with winit 0.30.13; bump declined as not verifiable on Linux).
+- **Status:** future. If we do the wgpu 31 bump ourselves, it is a genuine
+  PR, welcome in principle; until then, at most an issue recording the
+  blocker with the exact error.
+- **Next step:** none now; reassess once the client is running with real
+  data.
 
 ---
 
-## Não candidatos — fica só no Friheim
+## Not candidates — stays Friheim-only
 
-| Item | Porquê |
+| Item | Why |
 |---|---|
-| Nome/marca Friheim, `clientinfo.xml` para Midgard Pure, banner/assets | Identidade nossa, sem valor upstream |
-| Auction House moderna / Market UI / UI SDK (plugins) | Desenho Friheim, ainda em TODO; servidor autoritativo é decisão nossa |
-| Teleporter com desbloqueio | Regra de gameplay Friheim |
-| Modelo económico (créditos, anti-P2W, anti-abuso) | Decisões de servidor Friheim |
-| `friheim-fetch-data` como crate + manifesto iRO arquivado (archive.org, hashes pinados) | Específico: fonte/versão escolhida por nós; só o padrão genérico é candidato (nº 5) |
-| `versions.lock.json`, `setup.sh`/`verify-versions.sh`, checklist, AGENTS.md com regras Friheim | Orquestração dos nossos forks |
-| Conta local de teste, `.env` com passwords, defaults `s1`/`p1` | Nunca sai da máquina local |
-| Tradução (`ROenglishRE`) e tools (`ro-toolkit`) | Sem alterações nossas até agora — nada para propor; se um dia corrigirmos strings/ferramentas, entra nesta lista |
-| Remoção de release do servidor / self-hosting por git | Decisão de distribuição Friheim, não patch upstream |
+| Friheim name/brand, `clientinfo.xml` for Midgard Pure, banner/assets | Our identity, no upstream value |
+| Modern Auction House / Market UI / UI SDK (plugins) | Friheim design, still in TODO; authoritative server is our decision |
+| Teleporter with unlock | Friheim gameplay rule |
+| Economic model (credits, anti-P2W, anti-abuse) | Friheim server decisions |
+| `friheim-fetch-data` as a crate + archived iRO manifest (archive.org, pinned hashes) | Specific: source/version chosen by us; only the generic pattern is a candidate (#5) |
+| `versions.lock.json`, `setup.sh`/`verify-versions.sh`, checklist, AGENTS.md with Friheim rules | Orchestration of our forks |
+| Local test account, `.env` with passwords, `s1`/`p1` defaults | Never leaves the local machine |
+| Translation (`ROenglishRE`) and tools (`ro-toolkit`) | No changes of ours so far — nothing to propose; if we ever fix strings/tools, it enters this list |
+| Removal of the server release / self-hosting via git | Friheim distribution decision, not an upstream patch |
 
-## Método e limites desta lista
+## Method and limits of this list
 
-- Confirmado por leitura direta: `Cargo.toml` locais vs upstream limpo
-  (launcher/gruf/mkpatch), chamadas `try_lock`/`unlock` em `core.rs`,
-  estrutura da `friheim-fetch-data`, workflow de packaging no clone do fork,
-  tamanhos dos ficheiros Docker/Compose no umbrella.
-- Builds/testes citados vêm do `PROGRESS.md` de 2026-12-25 (cliente release
-  OK; launcher 23/23; fetch-data 3 testes), não foram reexecutados para esta
-  lista.
-- Duplicados verificados em 2026-12-25 para o rpatchur: nenhum equivalente
-  aos nº 1–3 (PR #47 dependabot openssl aberto e issue #38 libssl são
-  relacionados, referenciados no texto do nº 3). Para os restantes itens,
-  verificar antes de submeter.
-- Probabilidades de aceitação são estimativas pela atividade/tamanho de cada
-  upstream, não factos.
+- Confirmed by direct reading: local `Cargo.toml` vs clean upstream
+  (launcher/gruf/mkpatch), `try_lock`/`unlock` calls in `core.rs`,
+  `friheim-fetch-data` structure, packaging workflow in the fork clone,
+  Docker/Compose file sizes in the umbrella.
+- Builds/tests cited come from `PROGRESS.md` of 2026-12-25 (client release
+  OK; launcher 23/23; fetch-data 3 tests); they were not re-run for this
+  list.
+- Duplicates checked on 2026-12-25 for rpatchur: nothing equivalent to
+  #1–3 (open PR #47 dependabot openssl and issue #38 libssl are related,
+  referenced in #3's text). For the remaining items, check before
+  submitting.
+- Acceptance probabilities are estimates from each upstream's
+  activity/size, not facts.
