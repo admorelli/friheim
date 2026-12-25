@@ -1,0 +1,30 @@
+FROM debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential file git zlib1g-dev libpcre3-dev libmariadb-dev libmariadb-dev-compat ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY server/ ./
+RUN ./configure --enable-epoll=yes \
+ && make -j"$(nproc)" server \
+ && file login-server char-server map-server web-server
+
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash ca-certificates libmariadb3 libpcre3 zlib1g \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --home /opt/rathena --shell /usr/sbin/nologin rathena
+WORKDIR /opt/rathena
+COPY --from=build /src/login-server /src/char-server /src/map-server /src/web-server ./
+COPY --from=build /src/conf ./conf
+COPY --from=build /src/db ./db
+COPY --from=build /src/npc ./npc
+COPY --from=build /src/sql-files ./sql-files
+COPY docker/entrypoint.sh /usr/local/bin/ro-entrypoint
+RUN chmod +x /usr/local/bin/ro-entrypoint \
+ && mkdir -p conf/import log \
+ && chown -R rathena:rathena /opt/rathena
+USER rathena
+EXPOSE 6900 6121 5121 8888
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=3 \
+  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/6900'
+ENTRYPOINT ["/usr/local/bin/ro-entrypoint"]

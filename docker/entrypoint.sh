@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/rathena
+mkdir -p conf/import log
+
+DB_HOST="${DB_HOST:-db}"
+DB_PORT="${DB_PORT:-3306}"
+DB_NAME="${DB_NAME:-ragnarok}"
+DB_USER="${DB_USER:-ragnarok}"
+DB_PASSWORD="${DB_PASSWORD:-ragnarok}"
+PUBLIC_HOST="${PUBLIC_HOST:-127.0.0.1}"
+SERVER_NAME="${SERVER_NAME:-Friheim — Midgard Pure}"
+INTER_USER="${INTER_USER:-s1}"
+INTER_PASSWORD="${INTER_PASSWORD:-p1}"
+
+cat > conf/import/inter_conf.txt <<EOF
+login_server_ip: ${DB_HOST}
+login_server_port: ${DB_PORT}
+login_server_id: ${DB_USER}
+login_server_pw: ${DB_PASSWORD}
+login_server_db: ${DB_NAME}
+ipban_db_ip: ${DB_HOST}
+ipban_db_port: ${DB_PORT}
+ipban_db_id: ${DB_USER}
+ipban_db_pw: ${DB_PASSWORD}
+ipban_db_db: ${DB_NAME}
+char_server_ip: ${DB_HOST}
+char_server_port: ${DB_PORT}
+char_server_id: ${DB_USER}
+char_server_pw: ${DB_PASSWORD}
+char_server_db: ${DB_NAME}
+map_server_ip: ${DB_HOST}
+map_server_port: ${DB_PORT}
+map_server_id: ${DB_USER}
+map_server_pw: ${DB_PASSWORD}
+map_server_db: ${DB_NAME}
+web_server_ip: ${DB_HOST}
+web_server_port: ${DB_PORT}
+web_server_id: ${DB_USER}
+web_server_pw: ${DB_PASSWORD}
+web_server_db: ${DB_NAME}
+log_db_ip: ${DB_HOST}
+log_db_port: ${DB_PORT}
+log_db_id: ${DB_USER}
+log_db_pw: ${DB_PASSWORD}
+log_db_db: ${DB_NAME}
+EOF
+
+cat > conf/import/login_conf.txt <<EOF
+new_account: yes
+EOF
+
+cat > conf/import/char_conf.txt <<EOF
+userid: ${INTER_USER}
+passwd: ${INTER_PASSWORD}
+server_name: ${SERVER_NAME}
+login_ip: 127.0.0.1
+char_ip: ${PUBLIC_HOST}
+pincode_enabled: no
+EOF
+
+cat > conf/import/map_conf.txt <<EOF
+userid: ${INTER_USER}
+passwd: ${INTER_PASSWORD}
+char_ip: 127.0.0.1
+map_ip: ${PUBLIC_HOST}
+EOF
+
+echo "Waiting for database ${DB_HOST}:${DB_PORT}..."
+for _ in $(seq 1 60); do
+  if (exec 3<>"/dev/tcp/${DB_HOST}/${DB_PORT}") 2>/dev/null; then
+    exec 3>&- 3<&-
+    break
+  fi
+  sleep 2
+done
+
+pids=()
+cleanup() {
+  echo "Stopping rAthena servers..."
+  kill "${pids[@]}" 2>/dev/null || true
+  wait "${pids[@]}" 2>/dev/null || true
+}
+trap cleanup INT TERM
+
+./login-server >log/login.log 2>&1 & pids+=($!)
+sleep 2
+./char-server >log/char.log 2>&1 & pids+=($!)
+sleep 2
+./map-server >log/map.log 2>&1 & pids+=($!)
+./web-server >log/web.log 2>&1 & pids+=($!)
+
+echo "rAthena started: login=6900 char=6121 map=5121 web=8888 public_host=${PUBLIC_HOST}"
+wait -n "${pids[@]}"
+status=$?
+cleanup
+exit "$status"
