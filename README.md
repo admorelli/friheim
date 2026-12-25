@@ -44,15 +44,13 @@ Friheim is a family of servers by pace: **Pure** (Vanilla, 1–5x), **Swift** (M
 
 Component versions are locked in [versions.lock.json](versions.lock.json). Game data is player-supplied and never committed; its official source and `data.grf` hash will be locked after the first verified install.
 
-Clone everything locally:
+## Run your own server
+
+There is no server release download. Clone the git repositories and build it yourself:
 
 ```bash
-./scripts/setup.sh
-```
-
-## Run the server with Docker
-
-```bash
+git clone https://github.com/admorelli/friheim.git
+cd friheim
 ./scripts/setup.sh
 cp .env.example .env
 # Edit .env: change passwords and PUBLIC_HOST
@@ -60,6 +58,8 @@ docker compose up --build -d
 docker compose ps
 docker compose logs -f server
 ```
+
+`scripts/setup.sh` clones the locked component versions from `versions.lock.json`: client, server, launcher, translation, tools and plugins.
 
 Ports: login `6900`, char `6121`, map `5121`, web `8888`.
 
