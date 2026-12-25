@@ -40,12 +40,15 @@ construction: characters, items and zeny exist only inside one
 realm's database. There is no transfer tooling and none will be
 added for faster-to-slower moves.
 
-Current caveat: each test stack has its own login-server, so accounts
-are per-realm for now. Before Swift opens to players, merge to one
-shared login-server (same account, separate characters/economies per
-realm, server-select list) as decided in docs/rates-decision.md;
-that merge restarts the Pure login-server and needs a maintenance
-window, so it is deliberately not done while Pure is being tested.
+One launcher, one client (Allan, 2026-12-25): the launcher Play view
+selects Pure/Swift/Storm, sign-in and panel talk to that realm's API
+(Pure 18773, Swift 18774, Storm 18775), Play mints the ticket in that
+realm's database and starts the shared client with
+RUSTNAROK_CLIENT_SERVER pointing at that realm's login server.
+Accounts and characters are isolated per realm: a Swift account does
+not exist on Pure or Storm (verified locally: Swift login 200,
+Storm/Pure 401, Swift game ticket issued). Sessions are stored per
+realm in the launcher sandbox.
 
 ## Run
 
