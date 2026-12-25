@@ -1,0 +1,60 @@
+# Friheim realms — Swift and Storm
+
+Status: implemented 2026-12-25 (Allan). Pure remains the public-first
+realm; Swift opens with demand, Storm only with PvP/WoE ready
+(docs/rates-decision.md). Both stacks run locally for testing and are
+not announced to players yet.
+
+## Rates (exact, fixed by Friheim)
+
+| Realm | Base/job/quest EXP | Common/heal/use/equip drops | Cards | MVP card |
+|---|---:|---:|---:|---:|
+| Pure | 3x | 2x | 1x | 1x |
+| Swift | 10x | 5x | 3x | 1x |
+| Storm | 50x | 10x | 5x | 1x |
+
+One server binary for every realm. The container entrypoint selects
+the profile with `FRIHEIM_PROFILE=pure|swift|storm` and copies
+`conf/import/profiles/<realm>-battle_conf.txt` (friheim-server repo)
+over `conf/import/battle_conf.txt`. Pure keeps its committed
+battle_conf untouched. Booster caps (+100% EXP/drop), card immunity,
+the earned weekly allowance and VIP-rate-off are code/config shared
+by all realms and apply unchanged.
+
+## Isolation
+
+Each realm is its own compose stack with its own MariaDB database and
+volumes, its own login/char/map/web ports and its own server name:
+
+| Realm | Name | Login | Char | Map | Web | Database |
+|---|---|---:|---:|---:|---:|---|
+| Pure | Midgard Pure | 6900 | 6121 | 5121 | 8888 | ragnarok |
+| Swift | Midgard Swift | 26900 | 26121 | 25121 | 28888 | friheim_swift |
+| Storm | Midgard Storm | 36900 | 36121 | 35121 | 38888 | friheim_storm |
+
+Ports bind to 127.0.0.1 only. Secrets live in `.env.swift` /
+`.env.storm` (mode 600, never committed).
+
+**No transfers between realms, ever** — and none are possible by
+construction: characters, items and zeny exist only inside one
+realm's database. There is no transfer tooling and none will be
+added for faster-to-slower moves.
+
+Current caveat: each test stack has its own login-server, so accounts
+are per-realm for now. Before Swift opens to players, merge to one
+shared login-server (same account, separate characters/economies per
+realm, server-select list) as decided in docs/rates-decision.md;
+that merge restarts the Pure login-server and needs a maintenance
+window, so it is deliberately not done while Pure is being tested.
+
+## Run
+
+```sh
+podman compose -p friheim-swift --env-file .env.swift -f docker-compose.swift.yml up -d
+podman compose -p friheim-storm --env-file .env.storm -f docker-compose.storm.yml up -d
+```
+
+The realm database init also applies the panel/Argon2id schema
+(`friheim-api/db/panel-schema.sql`, sibling checkout) so ticket-only
+login works the same as Pure. Registration stays closed
+(`new_account: no`, `friheim_ticket_only: yes`).

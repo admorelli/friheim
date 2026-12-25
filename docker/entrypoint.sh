@@ -9,8 +9,13 @@ DB_NAME="${DB_NAME:-ragnarok}"
 DB_USER="${DB_USER:-ragnarok}"
 DB_PASSWORD="${DB_PASSWORD:-ragnarok}"
 PUBLIC_HOST="${PUBLIC_HOST:-127.0.0.1}"
-SERVER_NAME="${SERVER_NAME:-Friheim — Midgard Pure}"
+SERVER_NAME="${SERVER_NAME:-RO Vanilla}"
 INTER_USER="${INTER_USER:-s1}"
+FRIHEIM_PROFILE="${FRIHEIM_PROFILE:-pure}"
+LOGIN_PORT="${LOGIN_PORT:-6900}"
+CHAR_PORT="${CHAR_PORT:-6121}"
+MAP_PORT="${MAP_PORT:-5121}"
+WEB_PORT="${WEB_PORT:-8888}"
 INTER_PASSWORD="${INTER_PASSWORD:-p1}"
 
 cat > conf/import/inter_conf.txt <<EOF
@@ -47,15 +52,34 @@ log_db_db: ${DB_NAME}
 EOF
 
 cat > conf/import/login_conf.txt <<EOF
-new_account: yes
+new_account: no
+use_MD5_passwords: no
+friheim_ticket_only: yes
+login_port: ${LOGIN_PORT}
 EOF
+
+# Realm rate profile: pure keeps the committed battle_conf.txt untouched;
+# swift/storm copy their approved profile over it (docs/rates-decision.md).
+case "${FRIHEIM_PROFILE}" in
+  pure) ;;
+  swift|storm)
+    cp "conf/import/profiles/${FRIHEIM_PROFILE}-battle_conf.txt" conf/import/battle_conf.txt
+    ;;
+  *)
+    echo "Unknown FRIHEIM_PROFILE: ${FRIHEIM_PROFILE} (expected pure|swift|storm)" >&2
+    exit 1
+    ;;
+esac
+echo "Friheim realm profile: ${FRIHEIM_PROFILE} (${SERVER_NAME})"
 
 cat > conf/import/char_conf.txt <<EOF
 userid: ${INTER_USER}
 passwd: ${INTER_PASSWORD}
 server_name: ${SERVER_NAME}
 login_ip: 127.0.0.1
+login_port: ${LOGIN_PORT}
 char_ip: ${PUBLIC_HOST}
+char_port: ${CHAR_PORT}
 pincode_enabled: no
 EOF
 
@@ -63,7 +87,13 @@ cat > conf/import/map_conf.txt <<EOF
 userid: ${INTER_USER}
 passwd: ${INTER_PASSWORD}
 char_ip: 127.0.0.1
+char_port: ${CHAR_PORT}
 map_ip: ${PUBLIC_HOST}
+map_port: ${MAP_PORT}
+EOF
+
+cat > conf/import/web_conf.txt <<EOF
+web_port: ${WEB_PORT}
 EOF
 
 echo "Waiting for database ${DB_HOST}:${DB_PORT}..."
@@ -90,7 +120,7 @@ sleep 2
 ./map-server >log/map.log 2>&1 & pids+=($!)
 ./web-server >log/web.log 2>&1 & pids+=($!)
 
-echo "rAthena started: login=6900 char=6121 map=5121 web=8888 public_host=${PUBLIC_HOST}"
+echo "rAthena started: profile=${FRIHEIM_PROFILE} login=${LOGIN_PORT} char=${CHAR_PORT} map=${MAP_PORT} web=${WEB_PORT} public_host=${PUBLIC_HOST}"
 wait -n "${pids[@]}"
 status=$?
 cleanup

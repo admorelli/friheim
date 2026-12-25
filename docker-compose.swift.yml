@@ -1,0 +1,59 @@
+# Friheim — Midgard Swift realm stack (isolated from Pure).
+# Own database, own ports, own economy. No transfers between realms:
+# characters/items/zeny live in this realm's database only.
+# Rates: FRIHEIM_PROFILE=swift (docs/rates-decision.md in the umbrella).
+# Start: podman compose -p friheim-swift --env-file .env.swift -f docker-compose.swift.yml up -d
+services:
+  db:
+    image: docker.io/library/mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: friheim_swift
+      MARIADB_USER: friheim_swift
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swift}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.swift}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./server/sql-files/main.sql:/docker-entrypoint-initdb.d/01-main.sql:ro
+      - ./server/sql-files/logs.sql:/docker-entrypoint-initdb.d/02-logs.sql:ro
+      - ./server/sql-files/web.sql:/docker-entrypoint-initdb.d/03-web.sql:ro
+      - ./server/sql-files/roulette_default_data.sql:/docker-entrypoint-initdb.d/04-roulette.sql:ro
+      - ../friheim-api/db/panel-schema.sql:/docker-entrypoint-initdb.d/05-panel-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: localhost/friheim-server:realms-20251225
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: friheim_swift
+      DB_USER: friheim_swift
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swift}
+      PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1}
+      SERVER_NAME: Midgard Swift
+      FRIHEIM_PROFILE: swift
+      LOGIN_PORT: 26900
+      CHAR_PORT: 26121
+      MAP_PORT: 25121
+      WEB_PORT: 28888
+      INTER_USER: ${INTER_USER:-s1}
+      INTER_PASSWORD: ${INTER_PASSWORD:?set INTER_PASSWORD in .env.swift}
+    ports:
+      - "127.0.0.1:26900:26900"
+      - "127.0.0.1:26121:26121"
+      - "127.0.0.1:25121:25121"
+      - "127.0.0.1:28888:28888"
+    volumes:
+      - server-logs:/opt/rathena/log
+
+volumes:
+  db-data:
+  server-logs:
