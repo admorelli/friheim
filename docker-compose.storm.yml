@@ -54,6 +54,28 @@ services:
     volumes:
       - server-logs:/opt/rathena/log
 
+  # Account/panel/ticket API for this realm only: its database, its
+  # accounts. The single launcher selects the realm and talks to the
+  # matching API; tickets are minted in this realm's database.
+  api:
+    image: localhost/friheim-api:ticket
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FRIHEIM_API_PORT: 8081
+      FRIHEIM_SERVER_NAME: Midgard Storm
+      FRIHEIM_GAME_HOST: server
+      FRIHEIM_LOGIN_PORT: 36900
+      FRIHEIM_CHAR_PORT: 36121
+      FRIHEIM_MAP_PORT: 35121
+      FRIHEIM_DATABASE_URL: "Server=db;Port=3306;Database=friheim_storm;User ID=friheim_storm;Password=${DB_PASSWORD:?set DB_PASSWORD in .env.storm}"
+      FRIHEIM_PANEL_MIGRATE_LEGACY: "1"
+      FRIHEIM_CORS_ORIGINS: http://127.0.0.1:18772
+    ports:
+      - "127.0.0.1:18775:8081"
+
 volumes:
   db-data:
   server-logs:
