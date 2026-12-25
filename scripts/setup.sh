@@ -25,11 +25,12 @@ clone_or_update https://github.com/admorelli/friheim-server.git server rustnarok
 clone_or_update https://github.com/admorelli/friheim-launcher.git launcher master 62218c6588e592fb8c1caefecfef4a02ac330199
 clone_or_update https://github.com/admorelli/friheim-translation.git tools/ROenglishRE master df5d70601372d358f4779820b999cc82cac2b961
 clone_or_update https://github.com/admorelli/friheim-tools.git tools/ro-toolkit develop d7e516cd506e6db224c8180b5787dd89ba1b9154
-clone_or_update https://github.com/admorelli/friheim-ui-sdk.git plugins/friheim-ui-sdk main
-clone_or_update https://github.com/admorelli/friheim-market-ui.git plugins/friheim-market-ui main
+clone_or_update https://github.com/admorelli/friheim-ui-sdk.git plugins/friheim-ui-sdk main 70dd0cdd5d4737631c0775ed6e08a55406342f25
+clone_or_update https://github.com/admorelli/friheim-market-ui.git plugins/friheim-market-ui main 005a6f48c7752218e414f57c4796960b7daeca52
+clone_or_update https://github.com/admorelli/friheim-assets.git friheim-assets main 67608e2f309d6ccda73513942346c09ab534ba3f
 
 echo
 echo "Component commits:"
-for d in client server launcher tools/ROenglishRE tools/ro-toolkit plugins/friheim-ui-sdk plugins/friheim-market-ui; do
+for d in client server launcher tools/ROenglishRE tools/ro-toolkit plugins/friheim-ui-sdk plugins/friheim-market-ui friheim-assets; do
   printf '%-22s %s\n' "$d" "$(git -C "$d" rev-parse --short HEAD)"
 done
