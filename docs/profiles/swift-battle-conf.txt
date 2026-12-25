@@ -1,0 +1,26 @@
+// Friheim — Swift profile (not loaded; copy into
+// server/conf/import/battle_conf.txt when Swift opens).
+// Exact rate fixed by Friheim; see docs/rates-decision.md.
+base_exp_rate: 1000
+job_exp_rate: 1000
+quest_exp_rate: 1000
+item_rate_common: 500
+item_rate_common_boss: 500
+item_rate_common_mvp: 500
+item_rate_heal: 500
+item_rate_heal_boss: 500
+item_rate_heal_mvp: 500
+item_rate_use: 500
+item_rate_use_boss: 500
+item_rate_use_mvp: 500
+item_rate_equip: 500
+item_rate_equip_boss: 500
+item_rate_equip_mvp: 500
+item_rate_card: 300
+item_rate_card_boss: 300
+item_rate_card_mvp: 100
+item_rate_mvp: 100
+vip_base_exp_increase: 0
+vip_job_exp_increase: 0
+vip_drop_increase: 0
+vip_bm_increase: 0
