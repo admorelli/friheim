@@ -27,7 +27,7 @@ Estado em 2026-12-25.
 - [ ] Registar no versions.lock.json a fonte, tamanho e SHA-256 do data.grf verificado
 - [ ] Colocar data.grf em game-data/data.grf no PC
 - [ ] Opcional: colocar BGM oficial em game-data/BGM
-- [ ] Criar conta local de teste no servidor
+- [x] Criar conta local de teste no servidor (`allan`, GM local)
 - [ ] Arrancar o cliente com run-client.sh
 - [ ] Confirmar que chega à janela de login sem crash
 - [ ] Fazer login com a conta de teste
@@ -38,7 +38,7 @@ Estado em 2026-12-25.
 
 ## Depois do primeiro login
 
-- [ ] Verificar workflow de release e página de Releases no GitHub
+- [x] Verificar workflow de release: tag `v0.1.0-dev.1` criada
 - [ ] Configurar launcher para detetar/baixar dados oficiais e aplicar patches Friheim
 - [ ] Desenhar e implementar friheim-ui-sdk
 - [ ] Desenhar e implementar Auction House + friheim-market-ui
