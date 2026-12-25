@@ -16,7 +16,7 @@ check_commit() {
 
 check_commit client 04704fbaadc5a245fc31708bdcffdd66a04da52f
 check_commit server 3124da692cc65e6fff80b39feac51a60197d4509
-check_commit launcher 62218c6588e592fb8c1caefecfef4a02ac330199
+check_commit launcher f20964694a6c6b6c8b32cdf07f58c55969289d7a
 check_commit tools/ROenglishRE df5d70601372d358f4779820b999cc82cac2b961
 check_commit tools/ro-toolkit d7e516cd506e6db224c8180b5787dd89ba1b9154
 check_commit plugins/friheim-ui-sdk 70dd0cdd5d4737631c0775ed6e08a55406342f25
