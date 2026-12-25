@@ -1,0 +1,28 @@
+# Friheim client build image: Ubuntu 22.04 (glibc 2.35) so the binary
+# runs inside the launcher Flatpak runtime (glibc 2.42) and on older
+# distros. Building on a bleeding-edge host (CachyOS, glibc 2.44)
+# produced a binary that died in the Flatpak with
+# "version GLIBC_2.44 not found" (2026-12-25).
+FROM docker.io/library/ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV CARGO_HOME=/tmp/cargo
+ENV RUSTUP_HOME=/tmp/rustup
+ENV PATH=/tmp/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/bin
+
+RUN apt-get update -qq \
+    && apt-get install -y -qq \
+        build-essential \
+        libasound2-dev \
+        pkg-config \
+        fontconfig \
+        curl \
+        ca-certificates \
+        file \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain nightly-2026-02-01
+
+WORKDIR /src
+
+RUN chmod -R a+rwX /tmp/cargo /tmp/rustup
