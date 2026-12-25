@@ -1,0 +1,120 @@
+# Friheim (umbrella) — agent guide
+
+Friheim is a family of Ragnarok Online Renewal servers: free, no pay-to-win,
+close to kRO. Paces: **Pure** (1–5x), **Swift** (6–20x), **Storm** (50–100x).
+The first server is **Midgard Pure**. This repository is the umbrella: it owns
+the design, the version lock, the self-hosting setup (Docker/Podman Compose +
+MariaDB) and the player-facing overview. It contains no game code of its own.
+
+## Boundaries
+
+Belongs here: `README.md`, `docs/design.md`, `TODO.md`, `CHECKLIST.md`,
+`versions.lock.json`, `scripts/setup.sh`, `scripts/verify-versions.sh`,
+`docker/` (server image + entrypoint), `docker-compose.yml`, `.env.example`,
+Friheim-owned branding under `assets/`.
+
+Does not belong here (each lives in its own `admorelli/` repository):
+
+- Client code and player packaging → `friheim-client` (fork of rustnarok-client).
+- Server code → `friheim-server` (fork of rAthena, branch `rustnarok`).
+- Patcher/launcher → `friheim-launcher` (fork of rpatchur).
+- GRF/SPR/ACT tooling → `friheim-tools` (fork of ro-toolkit).
+- English translation data → `friheim-translation` (fork of ROenglishRE).
+- Plugin SDK / Auction House window → `friheim-ui-sdk`, `friheim-market-ui`
+  (architecture TODO only; do not implement yet).
+- Friheim-owned assets, config templates, patches → `friheim-assets`.
+- Official game data (GRFs, BGM, `game-data/`): **never committed anywhere**.
+  It is player-supplied; only its source, size and hash get locked.
+
+`scripts/setup.sh` clones the components into `client/`, `server/`,
+`launcher/`, `tools/`, `plugins/` — those checkouts are git-ignored here.
+Never edit component code "from" this repo; change it in its own repo, then
+bump the lock here.
+
+## versions.lock.json rules
+
+- `versions.lock.json` is the single source of truth for component versions:
+  repo, branch, pinned commit, `PACKETVER` (20220406), runtime image digest
+  and the locked game-data source/hash once verified.
+- A component change is only "in Friheim" once its commit is pinned here.
+  Keep `scripts/setup.sh` and `scripts/verify-versions.sh` in sync with the
+  lock in the same commit — they currently hard-code the same commits.
+- Never float a component on a branch head for a release/self-host build.
+
+## Layered architecture (project-wide, enforced here by review)
+
+Every Friheim component follows Presentation → BLL → DML, dependencies only
+downward, no layer skipping, no cycles:
+
+- **Presentation** — UI windows, CLI, launcher screens: rendering + input
+  only, no business rules.
+- **BLL** — domain rules, decisions, validation. On the server this layer is
+  authoritative: the client and UI plugins only emit intents; they never
+  decide items, zeny, fees, escrow or trade outcomes.
+- **DML** — GRF/files, network/protocol, SQL/database, downloads: no UI, no
+  domain rules.
+- Support tools (mkpatch, fetch-data, setup/verify scripts, codegen) stay
+  separate, reusable and uncoupled from Presentation.
+
+When a design note or TODO in this repo proposes a feature, state which repo
+and which layer owns each part before anyone implements it.
+
+## Decided rules (do not relitigate silently)
+
+- No pay-to-win: cash-shop style credits are earned through gameplay.
+- Auction House replaces alt vending (one storefront per account, offline
+  sales, buy orders); vending/autotrade is disabled only once it works.
+- Teleporter is limited (main cities, dungeon entrances, curated fields)
+  and unlocked by discovery; no WoE/instance/quest shortcuts.
+- Server is authoritative; UI plugins get no socket, no credentials, no raw
+  game state — intents only, translated by the client host.
+- Downloads are pinned by manifest + hash; official data is never committed.
+- No server release download: self-hosting is git + README + Compose.
+- Player client downloads: Flatpak/AppImage (Linux), zip (Windows), dmg
+  (macOS). Never tar.gz.
+
+## YAGNI and reuse
+
+- Prefer config, extension points, plugins and Friheim-owned modules over
+  patching upstream cores (rustnarok-client, rAthena, rpatchur, ro-toolkit,
+  ROenglishRE). Every upstream patch must be justified, minimal and easy to
+  rebase; no speculative abstractions.
+- Reuse versioned Friheim crates/modules (e.g. `friheim-ui-sdk`, a future
+  shared crate) instead of copying code between repos. Create a shared crate
+  only at the second real use. In Cargo workspaces, inherit
+  `workspace.dependencies`, lints and edition where it fits.
+- Small, readable changes; small focused commits; no secrets in git
+  (`.env` stays local, only `.env.example` is committed).
+
+## Verification
+
+```bash
+./scripts/setup.sh            # clone/update components at locked commits
+./scripts/verify-versions.sh  # assert checkouts match versions.lock.json
+cp .env.example .env          # then edit passwords + PUBLIC_HOST
+docker compose up --build -d  # or podman compose; ports 6900/6121/5121/8888
+docker compose ps && docker compose logs -f server
+```
+
+Keep local testing bound to `127.0.0.1` (`PUBLIC_HOST=127.0.0.1`) unless
+deliberately exposing the server. Default credentials in `.env.example` are
+for local development only.
+
+## Working agreements
+
+- Keep `TODO.md`/`CHECKLIST.md` current; record cross-repo progress in the
+  project `PROGRESS.md` log as work happens, not at the end.
+- On long tasks, report status at milestones, roughly every 5 minutes, and
+  say plainly when something finishes or fails.
+- Do not push or publish releases unless explicitly asked.
+
+## Future work: shared AI harness (APM) — not yet
+
+Planned, not implemented: a shared AI-agent harness for all Friheim repos
+via APM (Microsoft Agent Package Manager), proposed repo
+`admorelli/friheim-harness`, with primitives under
+`.apm/{skills,instructions,agents,prompts,hooks}/`, an `apm.yml` manifest
+plus `apm.lock.yaml` lockfile per repo, restored with `apm install --frozen`.
+Until that exists, this `AGENTS.md` (and each component repo's) is the
+source of truth. Do not create the harness repo or install APM unless
+explicitly asked; design is tracked in the umbrella `TODO.md`.
