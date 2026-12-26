@@ -126,3 +126,32 @@ closed. Audit realm/account/result, never the ticket value.
   (plus site/API/patch HTTPS). The gateway joins each realm's internal
   network with unambiguous backend aliases; realm stacks publish no
   login/char/map/web/database host ports.
+
+## Blue/green backends (zero-downtime deploys)
+
+Each realm route may name two backend generations and which is
+active:
+
+```json
+{"pure": {"active": "green",
+          "backends": {"blue":  {"host": "friheim-pure-blue",
+                                 "login": 6900, "char": 6121, "map": 5121},
+                       "green": {"host": "friheim-pure-green",
+                                 "login": 6900, "char": 6121, "map": 5121}}}}
+```
+
+With `FRIHEIM_GW_ROUTES_FILE` set, the gateway hot-reloads that file
+(~2 s poll, atomic replace by the deploy script); flipping `active`
+never restarts the gateway, so in-game splices are untouched. New
+logins go to the active generation; the route ticket is bound to the
+generation the login started on, so char/map stay there until the
+session ends. `FRIHEIM_GW_STATUS_FILE` reports live splices per
+realm/generation/channel — the deploy script waits for the old
+generation to reach 0 before stopping it. While a map session is
+live on one generation, the same account is refused a new login
+that would enter the game on the other (`ERR account-in-game`):
+both generations share the realm database during the drain and
+rAthena's online checks do not cross generations. Runbook:
+`../docs/blue-green.md`; proof: `python3 blue_green_proof.py`
+(21/21 on 2026-12-26). Deploy with
+`../scripts/blue-green-deploy.sh`.

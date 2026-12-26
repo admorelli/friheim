@@ -32,6 +32,7 @@ import re
 import secrets
 import socket
 import ssl
+import sys
 import threading
 import time
 import urllib.error
@@ -61,38 +62,73 @@ def _digest(value):
     return hashlib.sha256(value.encode()).digest()
 
 
-def parse_realms(raw=None):
-    """Parse and validate FRIHEIM_GW_REALMS_JSON.
+def _parse_route(realm, route):
+    if not isinstance(route, dict):
+        raise ValueError(f"realm {realm}: route must be an object")
+    host = route.get("host")
+    if not isinstance(host, str) or not host or any(c.isspace() for c in host):
+        raise ValueError(f"realm {realm}: invalid backend host")
+    clean = {"host": host}
+    for channel in CHANNELS:
+        port = route.get(channel)
+        if not isinstance(port, int) or not 1 <= port <= 65535:
+            raise ValueError(f"realm {realm}: invalid {channel} port")
+        clean[channel] = port
+    return clean
 
-    Shape: {"pure":{"host":"pure-server","login":6900,"char":6121,
-    "map":5121}, ...}. Invalid configuration fails closed at startup;
-    it is never guessed or partially applied.
+
+def parse_realms(raw=None):
+    """Parse and validate realm routes (env JSON or routes file).
+
+    Two shapes per realm. Legacy flat route, one backend generation:
+
+        {"pure": {"host": "pure-server", "login": 6900,
+                  "char": 6121, "map": 5121}}
+
+    Blue/green, for zero-downtime deploys (Allan, 2026-12-26: put the
+    new server beside the old, send new traffic to the new one, take
+    the old down once it has 0 characters):
+
+        {"pure": {"active": "green",
+                  "backends": {"blue": {...route...},
+                               "green": {...route...}}}}
+
+    New logins go to the active backend. The route ticket minted at
+    login is bound to that backend generation, so char/map for a
+    session that started before a flip keep splicing to the old
+    backend until it drains. Invalid configuration fails closed; it
+    is never guessed or partially applied.
     """
     if raw is None or raw == "":
-        return {realm: dict(route) for realm, route in DEFAULT_REALMS.items()}
+        raw = json.dumps(DEFAULT_REALMS)
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError("FRIHEIM_GW_REALMS_JSON is not valid JSON") from exc
+        raise ValueError("realm routes are not valid JSON") from exc
     if not isinstance(parsed, dict) or not parsed:
-        raise ValueError("FRIHEIM_GW_REALMS_JSON must be a non-empty object")
+        raise ValueError("realm routes must be a non-empty object")
 
     realms = {}
     for realm, route in parsed.items():
         if not isinstance(realm, str) or not REALM_ID.fullmatch(realm):
             raise ValueError(f"invalid realm id: {realm!r}")
-        if not isinstance(route, dict):
-            raise ValueError(f"realm {realm}: route must be an object")
-        host = route.get("host")
-        if not isinstance(host, str) or not host or any(c.isspace() for c in host):
-            raise ValueError(f"realm {realm}: invalid backend host")
-        clean = {"host": host}
-        for channel in CHANNELS:
-            port = route.get(channel)
-            if not isinstance(port, int) or not 1 <= port <= 65535:
-                raise ValueError(f"realm {realm}: invalid {channel} port")
-            clean[channel] = port
-        realms[realm] = clean
+        if isinstance(route, dict) and "backends" in route:
+            backends_raw = route.get("backends")
+            active = route.get("active")
+            if not isinstance(backends_raw, dict) or not backends_raw:
+                raise ValueError(f"realm {realm}: backends must be non-empty")
+            backends = {}
+            for name, backend_route in backends_raw.items():
+                if not isinstance(name, str) or not REALM_ID.fullmatch(name):
+                    raise ValueError(f"realm {realm}: invalid backend {name!r}")
+                backends[name] = _parse_route(realm, backend_route)
+            if active not in backends:
+                raise ValueError(f"realm {realm}: active backend {active!r} "
+                                 "is not in backends")
+            realms[realm] = {"active": active, "backends": backends}
+        else:
+            realms[realm] = {"active": "blue",
+                             "backends": {"blue": _parse_route(realm, route)}}
     return realms
 
 
@@ -136,19 +172,20 @@ class TokenStore:
     def consume_token(self, token):
         return self.claim_login_ticket("pure", token)
 
-    def mint_ticket(self, account_id, realm="pure"):
+    def mint_ticket(self, account_id, realm="pure", backend="blue"):
         ticket = secrets.token_urlsafe(32)
         with self._lock:
             self._route_tickets[_digest(ticket)] = (
-                realm, account_id, time.time() + ROUTE_TICKET_TTL)
+                realm, account_id, time.time() + ROUTE_TICKET_TTL, backend)
         return ticket
 
     def check_ticket(self, ticket, realm="pure"):
+        """Return (account_id, backend generation) or None."""
         with self._lock:
             entry = self._route_tickets.get(_digest(ticket))
         if not entry or entry[0] != realm or entry[2] < time.time():
             return None
-        return entry[1]
+        return entry[1], entry[3]
 
 
 class HttpTicketValidator:
@@ -219,19 +256,20 @@ class HttpTicketValidator:
         account_id = payload.get("accountId")
         return account_id if isinstance(account_id, int) else None
 
-    def mint_ticket(self, account_id, realm="pure"):
+    def mint_ticket(self, account_id, realm="pure", backend="blue"):
         ticket = secrets.token_urlsafe(32)
         with self._lock:
             self._route_tickets[_digest(ticket)] = (
-                realm, account_id, time.time() + ROUTE_TICKET_TTL)
+                realm, account_id, time.time() + ROUTE_TICKET_TTL, backend)
         return ticket
 
     def check_ticket(self, ticket, realm="pure"):
+        """Return (account_id, backend generation) or None."""
         with self._lock:
             entry = self._route_tickets.get(_digest(ticket))
         if not entry or entry[0] != realm or entry[2] < time.time():
             return None
-        return entry[1]
+        return entry[1], entry[3]
 
 
 def _splice(a, b):
@@ -257,7 +295,8 @@ def _splice(a, b):
 
 class Gateway:
     def __init__(self, certfile, keyfile, backend_host=None,
-                 channel_ports=None, store=None, realms=None):
+                 channel_ports=None, store=None, realms=None,
+                 routes_file=None, status_file=None):
         if realms is not None:
             self.realms = parse_realms(json.dumps(realms))
         elif channel_ports is not None:
@@ -268,9 +307,25 @@ class Gateway:
         else:
             self.realms = parse_realms(os.environ.get("FRIHEIM_GW_REALMS_JSON"))
             if backend_host:
-                for route in self.realms.values():
-                    route["host"] = backend_host
+                for realm_routes in self.realms.values():
+                    for route in realm_routes["backends"].values():
+                        route["host"] = backend_host
         self.store = store or TokenStore()
+        # Blue/green: routes file is hot-reloaded on change so flipping
+        # the active backend never restarts the gateway (a restart
+        # would drop every spliced in-game connection). The status
+        # file reports live splices per realm/backend/channel so the
+        # deploy script can wait for the old backend to drain to 0.
+        self.routes_file = routes_file
+        self.status_file = status_file
+        self._routes_mtime = None
+        self._routes_lock = threading.Lock()
+        self._conns = {}        # (realm, backend, channel) -> count
+        self._map_accounts = {}  # (realm, account) -> {backend: count}
+        if self.routes_file:
+            self._reload_routes(force=True)
+            threading.Thread(target=self._watch_routes, daemon=True).start()
+        self._write_status()
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.minimum_version = ssl.TLSVersion.TLSv1_3
         ctx.maximum_version = ssl.TLSVersion.TLSv1_3
@@ -280,6 +335,122 @@ class Gateway:
         self.sock = None
         self.socks = {}
         self.ports = {}
+
+    def _watch_routes(self):
+        # Poll so a flip is applied (and status refreshed) within
+        # seconds, without waiting for the next login and without
+        # restarting the gateway.
+        while True:
+            time.sleep(2)
+            self._reload_routes()
+
+    def _reload_routes(self, force=False):
+        """Hot-reload the routes file if it changed.
+
+        A bad new file never replaces the working routes: log once per
+        change and keep serving the old generation (fail closed).
+        """
+        if not self.routes_file:
+            return
+        try:
+            mtime = os.stat(self.routes_file).st_mtime
+        except OSError:
+            return
+        with self._routes_lock:
+            if not force and mtime == self._routes_mtime:
+                return
+            self._routes_mtime = mtime
+            try:
+                with open(self.routes_file) as f:
+                    realms = parse_realms(f.read())
+            except (OSError, ValueError) as exc:
+                print(f"gateway: keeping previous routes, "
+                      f"routes file rejected: {exc}",
+                      file=sys.stderr, flush=True)
+                return
+            self.realms = realms
+        self._write_status()
+
+    def _route(self, realm, backend=None):
+        """(backend_name, route) for active or a named generation."""
+        self._reload_routes()
+        realm_routes = self.realms.get(realm)
+        if realm_routes is None:
+            return None, None
+        name = backend or realm_routes["active"]
+        return name, realm_routes["backends"].get(name)
+
+    def _register(self, realm, backend, channel, account):
+        with self._routes_lock:
+            key = (realm, backend, channel)
+            self._conns[key] = self._conns.get(key, 0) + 1
+            if channel == "map" and account is not None:
+                per_backend = self._map_accounts.setdefault(
+                    (realm, account), {})
+                per_backend[backend] = per_backend.get(backend, 0) + 1
+        self._write_status()
+
+    def _unregister(self, realm, backend, channel, account):
+        with self._routes_lock:
+            key = (realm, backend, channel)
+            if self._conns.get(key, 0) > 1:
+                self._conns[key] -= 1
+            else:
+                self._conns.pop(key, None)
+            if channel == "map" and account is not None:
+                per_backend = self._map_accounts.get((realm, account), {})
+                if per_backend.get(backend, 0) > 1:
+                    per_backend[backend] -= 1
+                else:
+                    per_backend.pop(backend, None)
+                if not per_backend:
+                    self._map_accounts.pop((realm, account), None)
+        self._write_status()
+
+    def _account_in_game_elsewhere(self, realm, account, backend):
+        """True if the account has a live map splice on another
+        generation. Two stacks share one realm database during a
+        drain; the in-memory online checks of login/char do not cross
+        generations, so the gateway refuses a second in-game session
+        for the same account on the other backend (item-duplication
+        guard). Same-backend duplicates keep stock rAthena handling.
+        """
+        with self._routes_lock:
+            per_backend = self._map_accounts.get((realm, account), {})
+            return any(name != backend and count > 0
+                       for name, count in per_backend.items())
+
+    def _write_status(self):
+        if not self.status_file:
+            return
+        with self._routes_lock:
+            realms = {}
+            for realm, realm_routes in self.realms.items():
+                backends = {}
+                for name in realm_routes["backends"]:
+                    counts = {channel: self._conns.get(
+                        (realm, name, channel), 0) for channel in CHANNELS}
+                    counts["total"] = sum(counts.values())
+                    backends[name] = counts
+                # Draining generations removed from the routes file
+                # still report while splices remain.
+                for (r, name, channel), count in self._conns.items():
+                    if r == realm and name not in backends:
+                        entry = backends.setdefault(
+                            name, {c: 0 for c in CHANNELS} | {"total": 0})
+                        entry[channel] += count
+                        entry["total"] += count
+                realms[realm] = {"active": realm_routes["active"],
+                                 "backends": backends}
+            payload = {"updatedAt": int(time.time()), "realms": realms}
+        try:
+            tmp = f"{self.status_file}.{os.getpid()}.{threading.get_ident()}.tmp"
+            with open(tmp, "w") as f:
+                json.dump(payload, f)
+            os.replace(tmp, self.status_file)
+        except OSError as exc:
+            print(f"gateway: cannot write status file: {exc}",
+                  file=sys.stderr, flush=True)
 
     @staticmethod
     def _listener(host, port):
@@ -390,33 +561,62 @@ class Gateway:
                 conn.close()
                 return
             realm, channel, credential = frame
-            route = self.realms.get(realm)
-            if route is None:
-                conn.sendall(b"ERR unknown-realm\n")
-                conn.close()
-                return
-
             if channel == "login":
+                backend, route = self._route(realm)
+                if route is None:
+                    conn.sendall(b"ERR unknown-realm\n")
+                    conn.close()
+                    return
                 account = self.store.claim_login_ticket(
                     realm, credential, peer_ip=peer_ip)
                 if account is None:
                     conn.sendall(b"ERR ticket-rejected\n")
                     conn.close()
                     return
-                route_ticket = self.store.mint_ticket(account, realm=realm)
-                conn.sendall(f"OK {route_ticket}\n".encode())
+                if self._account_in_game_elsewhere(realm, account, backend):
+                    conn.sendall(b"ERR account-in-game\n")
+                    conn.close()
+                    return
             else:
-                if self.store.check_ticket(credential, realm=realm) is None:
+                checked = self.store.check_ticket(credential, realm=realm)
+                if checked is None:
                     conn.sendall(b"ERR ticket-rejected\n")
                     conn.close()
                     return
-                conn.sendall(b"OK\n")
+                account, backend = checked
+                # Char/map stay on the generation the login started on,
+                # even after the active backend flips (drain).
+                backend, route = self._route(realm, backend)
+                if route is None:
+                    conn.sendall(b"ERR backend-drained\n")
+                    conn.close()
+                    return
+                if channel == "map" and self._account_in_game_elsewhere(
+                        realm, account, backend):
+                    conn.sendall(b"ERR account-in-game\n")
+                    conn.close()
+                    return
 
-            backend = socket.create_connection(
-                (route["host"], route[channel]), timeout=10)
+            try:
+                backend_conn = socket.create_connection(
+                    (route["host"], route[channel]), timeout=10)
+            except OSError:
+                conn.sendall(b"ERR backend-unavailable\n")
+                conn.close()
+                return
+            if channel == "login":
+                route_ticket = self.store.mint_ticket(
+                    account, realm=realm, backend=backend)
+                conn.sendall(f"OK {route_ticket}\n".encode())
+            else:
+                conn.sendall(b"OK\n")
             conn.settimeout(None)
-            backend.settimeout(None)
-            _splice(conn, backend)
+            backend_conn.settimeout(None)
+            self._register(realm, backend, channel, account)
+            try:
+                _splice(conn, backend_conn)
+            finally:
+                self._unregister(realm, backend, channel, account)
         except (ssl.SSLError, OSError):
             try:
                 conn.close()
@@ -455,6 +655,8 @@ if __name__ == "__main__":
         os.environ["FRIHEIM_GW_KEY"],
         backend_host=os.environ.get("FRIHEIM_GW_BACKEND") or None,
         store=store,
+        routes_file=os.environ.get("FRIHEIM_GW_ROUTES_FILE") or None,
+        status_file=os.environ.get("FRIHEIM_GW_STATUS_FILE") or None,
     )
     if os.environ.get("FRIHEIM_GW_TOKEN_HASHES"):
         if validate_url:
