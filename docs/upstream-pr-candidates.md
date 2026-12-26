@@ -49,14 +49,16 @@ Prepared with AI assistance (Muse) and reviewed by the author.
 
 | # | Proposed title (EN) | Upstream | Size | Risk | Likely acceptance | Status |
 |---|---|---|---|---|---|---|
-| 1 | Fix build on current Rust: disambiguate `advisory_lock::AdvisoryFileLock::try_lock` | L1nkZ/rpatchur | ~3 lines | Minimal | High | **prepared** — branch `pr/fix-try-lock` (`6ff6179`) in the fork, tests 23/23, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
-| 2 | gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers | L1nkZ/rpatchur | Medium | Low–medium (format) | Medium–high | **prepared** — branch `pr/gruf-drop-nom-bincode-encoding` (`aeea319`) in the fork, 17/17 gruf tests, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
-| 3 | Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021 | L1nkZ/rpatchur | Large | Medium | Medium | **prepared** — branch `pr/update-dependencies` (`5002c2b`, 3 commits tested on top of #1's commit) in the fork, 23/23 tests per commit, text in `PR-TEXTS-rpatchur.md`, opened 2026-12-25 |
+| 1 | Fix build on current Rust: disambiguate `advisory_lock::AdvisoryFileLock::try_lock` | L1nkZ/rpatchur | ~3 lines | Minimal | High | **open** — [PR #49](https://github.com/L1nkZ/rpatchur/pull/49), branch `pr/fix-try-lock` (`6ff6179`), tests 23/23, opened 2026-12-25 |
+| 2 | gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers | L1nkZ/rpatchur | Medium | Low–medium (format) | Medium–high | **open** — [PR #50](https://github.com/L1nkZ/rpatchur/pull/50), branch `pr/gruf-drop-nom-bincode-encoding` (`aeea319`), 17/17 gruf tests, opened 2026-12-25 |
+| 3 | Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021 | L1nkZ/rpatchur | Large | Medium | Medium | **open** — [PR #51](https://github.com/L1nkZ/rpatchur/pull/51), branch `pr/update-dependencies` (`5002c2b`, 3 commits tested on top of #1's commit), 23/23 tests per commit, opened 2026-12-25 |
 | 4 | Add Docker Compose self-hosting example for the rustnarok branch | kindraywind/rathena | ~180 new lines | Low | Medium | candidate (genericise first) |
 | 5 | Document a Setup-hook example for fetching pinned game data | L1nkZ/rpatchur | Small (docs/example) | Minimal | Medium | candidate (generic example only) |
 | 6 | Release packaging: Flatpak/AppImage for Linux, dmg for macOS | kindraywind/rustnarok-client | ~140 lines CI/packaging | Medium (not tested with GRF) | Medium–low | candidate (issue first) |
 | 7 | Refresh Cargo.lock to latest compatible versions | kindraywind/rustnarok-client | Lockfile | Minimal | Low–medium (low value) | weak candidate |
-| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | future (patch does not exist yet) |
+| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | future (patch does not exist yet; upstream has a dependabot wgpu-31 branch) |
+| 9 | Port launcher GUI from web-view 0.7 to wry/tao (WebKitGTK 4.1) | L1nkZ/rpatchur | Large (ui.rs rewrite) | Medium | Medium | candidate (de-brand first; after #3) |
+| 10 | Key near-magenta map textures at 16-bit precision | kindraywind/rustnarok-client | ~18 lines, 1 file | Minimal | High | candidate (extract from fork commit `4082877`) |
 
 ---
 
@@ -81,8 +83,8 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   just so the suite runs (the old pin does not compile against current
   OpenSSL — declared in the PR text). No upstream duplicate (verified
   2026-12-25).
-- **Next step:** Allan approves the text in `PR-TEXTS-rpatchur.md` and opens
-  the PR (first of the three).
+- **Next step:** wait for maintainer review on PR #49; answer with Allan's
+  approval, keeping the AI-assistance disclosure.
 
 ## 2. gruf: drop nom/bincode/encoding, parse GRF/THOR with manual LE readers
 
@@ -107,7 +109,7 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   pushed to the fork. Real tests in the container: 17/17 gruf (GRF/THOR
   fixtures, CRC) + mkpatch compiling. Honest text about the alternative
   (updating nom) in `PR-TEXTS-rpatchur.md`. No upstream duplicate.
-- **Next step:** Allan approves the text and opens the PR; if the maintainer
+- **Next step:** wait for maintainer review on PR #50; if the maintainer
   prefers, split into mechanical bumps vs parser removal.
 
 ## 3. Update dependencies: reqwest 0.13 (rustls), clap 4, serde_yaml 0.9, edition 2021
@@ -143,8 +145,10 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   The text references issue #38 and notes that PR #47 (dependabot openssl)
   becomes obsolete; it offers to split into separate PRs if the maintainer
   prefers. No upstream duplicate.
-- **Next step:** Allan approves the text in `PR-TEXTS-rpatchur.md`; open
-  after #1. Expected conflict with #2 only in `Cargo.lock`.
+- **Next step:** wait for maintainer review on PR #51. Expected conflict
+  with #2 only in `Cargo.lock`. Note: the Friheim fork has since ported
+  the GUI from `web-view` to wry/tao — see candidate #9; that work is not
+  in PR #51.
 
 ## 4. Add Docker Compose self-hosting example for the rustnarok branch
 
@@ -237,6 +241,46 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   blocker with the exact error.
 - **Next step:** none now; reassess once the client is running with real
   data.
+
+
+## 9. Port launcher GUI from web-view 0.7 to wry/tao (WebKitGTK 4.1)
+
+- **Upstream:** `L1nkZ/rpatchur`
+- **Problem:** `web-view 0.7.3` needs `libwebkit2gtk-4.0`, absent from
+  current CachyOS and from GNOME runtimes >= 42 (they ship
+  webkit2gtk-4.1 only), so the GUI does not start natively on a current
+  Linux desktop. Recorded 2026-12-25 while packaging the launcher as a
+  Flatpak.
+- **Our patch:** fork commit `a7d404c` ports the GUI to wry 0.58 / tao
+  0.38 (webkit2gtk-4.1/libsoup-3), keeping the JS bridge
+  (`external.invoke`) via an initialization script. That commit also
+  embeds the Friheim page, which must be stripped for upstream.
+- **Size/risk:** large (`rpatchur/src/ui.rs` rewrite, ~500 lines
+  changed). Medium risk: window/bridge behaviour must be preserved on
+  Windows/macOS too, which we cannot test here.
+- **Tests:** in the fork, workspace tests passed and the Flatpak build
+  was proven in the sandbox (ldd clean on webkit2gtk-4.1, GUI page
+  served); no Windows/macOS test — declare that.
+- **Status:** candidate, after PR #51 (#3) lands, since it builds on the
+  updated dependencies. Needs a de-branded branch on upstream master.
+- **Next step:** Allan's approval before preparing the branch; consider
+  an issue first to check maintainer interest.
+
+## 10. Key near-magenta map textures at 16-bit precision
+
+- **Upstream:** `kindraywind/rustnarok-client`
+- **Problem:** some map textures use near-magenta (`#FE00FE`, seen on the
+  Payon brushwood fence) instead of exact `#FF00FF`, so the exact
+  colour key leaves them magenta in game. Found 2026-12-25.
+- **Our patch:** fork commit `4082877` (`src/world.rs`, +11/-7): key any
+  texel that is magenta at A1R5G5B5 precision (r,b >= 248, g <= 7).
+- **Size/risk:** ~18 lines, one file. Minimal risk; threshold matches
+  the 16-bit source format.
+- **Tests:** verified visually in game on the Payon fence texture
+  (2026-12-25); no unit test yet — add one when extracting.
+- **Status:** candidate; extract as a clean branch on upstream `main`
+  (the fork commit itself sits on Friheim history).
+- **Next step:** Allan's approval before preparing/opening.
 
 ---
 
