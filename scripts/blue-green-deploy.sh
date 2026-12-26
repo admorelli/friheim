@@ -130,7 +130,10 @@ cmd_bootstrap() {
   fi
   local local_dir="$ROOT/gateway/.local"
   podman rm -f friheim-gateway >/dev/null 2>&1 || true
+  # keep-id + own uid: key.pem/gateway-secret are 0600 muse-runner;
+  # as nobody in rootless userns the gateway crash-looped on them.
   podman run -d --name friheim-gateway \
+    --userns=keep-id --user "$(id -u):$(id -g)" \
     --restart unless-stopped --read-only --cap-drop ALL \
     --security-opt no-new-privileges \
     --network ro-vanilla_default \
@@ -276,7 +279,7 @@ cmd_deploy() {
   local env_file; env_file="$(mktemp)"; chmod 600 "$env_file"
   podman inspect "$old_host" \
     --format '{{range .Config.Env}}{{println .}}{{end}}' \
-    | grep -E '^(DB_|PUBLIC_HOST|SERVER_NAME|INTER_|FRIHEIM_PROFILE|LOGIN_PORT|CHAR_PORT|MAP_PORT|WEB_PORT)=' \
+    | grep -E '^(DB_|INTER_|(PUBLIC_HOST|SERVER_NAME|FRIHEIM_PROFILE|LOGIN_PORT|CHAR_PORT|MAP_PORT|WEB_PORT)=)' \
     > "$env_file"
   podman run -d --name "$new_host" \
     --restart unless-stopped \
