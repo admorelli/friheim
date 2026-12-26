@@ -68,14 +68,14 @@ construction: characters, items and zeny exist only inside one
 realm's database. There is no transfer tooling and none will be
 added for faster-to-slower moves.
 
-One launcher, one client (Allan, 2026-12-25): the launcher Play view
-selects Pure/Swift/Storm, sign-in and panel talk to that realm's API
-(Pure 18773, Swift 18774, Storm 18775), Play mints the ticket in that
-realm's database and starts the shared client with
-RUSTNAROK_CLIENT_SERVER pointing at that realm's login server.
-Accounts and characters are isolated per realm: a Swift account does
-not exist on Pure or Storm (verified locally: Swift login 200,
-Storm/Pure 401, Swift game ticket issued). Sessions are stored per
+One launcher, one client, one global account (Allan, 2026-12-25):
+sign-in happens once against the global account API (Pure instance,
+18773); the launcher Play view selects Pure/Swift/Storm after
+sign-in, Play mints the ticket in that realm's database and starts
+the shared client with RUSTNAROK_CLIENT_SERVER pointing at that
+realm's login server. Realm APIs (Swift 18774, Storm 18775) serve
+status/news only and answer auth with 410. Characters and economy
+stay isolated per realm; see docs/global-account.md. Sessions are stored per
 realm in the launcher sandbox.
 
 ## Run
@@ -85,9 +85,26 @@ podman compose -p friheim-swift --env-file .env.swift -f docker-compose.swift.ym
 podman compose -p friheim-storm --env-file .env.storm -f docker-compose.storm.yml up -d
 ```
 
+> `--env-file` is mandatory: without it compose loads Pure's `.env`.
+> Realm variables are prefixed (`SWIFT_*`/`STORM_*`) so that mistake
+> fails closed instead of crash-looping login/char on database
+> `Access denied` (seen 2026-12-25 in the launcher as a Storm/Swift
+> connection failure).
+
 The realm database init also applies the panel/Argon2id schema
 (`docker/realm-init/05-panel-schema.sql`, copied from friheim-api) so ticket-only
 login works the same as Pure. Inter-server passwords must stay at 16 characters: longer values are
 refused by the login-server char authentication (verified locally).
 Registration stays closed
 (`new_account: no`, `friheim_ticket_only: yes`).
+
+## Web site and panel (local)
+
+One site for all three realms: `docker-compose.web.yml` publishes
+only `127.0.0.1:18780` (site + `/panel/` with a Pure/Swift/Storm
+selector) and proxies `/api/<realm>/*` same-origin to each realm API
+over the dedicated `friheim-web` network (aliases `api-pure`,
+`api-swift`, `api-storm`). Panel cookies are renamed per realm by the
+proxy, so sessions coexist on one origin. Databases stay off that
+network with no published ports. Start commands are in the compose
+file header.
