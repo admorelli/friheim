@@ -103,8 +103,9 @@ Registration stays closed
 One site for all three realms: `docker-compose.web.yml` publishes
 only `127.0.0.1:18780` (site + `/panel/` with a Pure/Swift/Storm
 selector) and proxies `/api/<realm>/*` same-origin to each realm API
-over the dedicated `friheim-web` network (aliases `api-pure`,
-`api-swift`, `api-storm`). Panel cookies are renamed per realm by the
+over the dedicated `friheim-web` network (Pure by stable
+container name `friheim-main-api`; Swift/Storm aliases `api-swift`,
+`api-storm`). Panel cookies are renamed per realm by the
 proxy, so sessions coexist on one origin. Databases stay off that
 network with no published ports. Start commands are in the compose
 file header.

@@ -63,7 +63,8 @@ creates the mapping table idempotently on first use).
 - Image `localhost/friheim-api:global-account` on all three APIs;
   Swift/Storm compose files set `FRIHEIM_AUTH_MODE=disabled`.
 - `friheim-main-api` is a manual container (18773) on
-  `ro-vanilla_default` + `friheim-web` (alias `api-pure`) +
+  `ro-vanilla_default` + `friheim-web` (stable DNS name
+  `friheim-main-api`; no manual `api-pure` alias) +
   `friheim-swift_default` + `friheim-storm_default`. Its database
   and game hosts are pinned to the Pure container names
   (`ro-vanilla_db_1`, `ro-vanilla_server_1`): the `db`/`server`
