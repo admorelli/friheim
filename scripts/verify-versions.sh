@@ -15,7 +15,7 @@ check_commit() {
 }
 
 check_commit client 4082877336bd9b4df2282794893195cd0e295fd9
-check_commit server 5d5d4b2c3b2d303c05a435d959f0bb133e3551f9
+check_commit server fd85774506059fda009eab6e1f6f39109a29a31e
 check_commit launcher 8849e0ff4451559adfa6a9dfef9d8257f041b661
 check_commit tools/ROenglishRE df5d70601372d358f4779820b999cc82cac2b961
 check_commit tools/ro-toolkit d7e516cd506e6db224c8180b5787dd89ba1b9154

@@ -73,8 +73,11 @@ and which layer owns each part before anyone implements it.
 - No pay-to-win: cash-shop style credits are earned through gameplay.
 - Auction House replaces alt vending (one storefront per account, offline
   sales, buy orders); vending/autotrade is disabled only once it works.
-- Teleporter is limited (main cities, dungeon entrances, curated fields)
-  and unlocked by discovery; no WoE/instance/quest shortcuts.
+- Teleporter is the stock rAthena Warper adapted for Friheim: towns,
+  first field/dungeon map only and Eden Group HQ, priced in zeny. A
+  destination opens when EITHER the character meets its base level OR
+  the account has visited it. No guild castles/dungeons, instances or
+  special-area shortcuts.
 - Server is authoritative; UI plugins get no socket, no credentials, no raw
   game state — intents only, translated by the client host.
 - Downloads are pinned by manifest + hash; official data is never committed.

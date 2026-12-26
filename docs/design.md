@@ -49,14 +49,21 @@ Recommended design:
 
 ## Teleporter
 
-Allan's decision on 2026-12-25: a limited teleporter, with unlock.
+Allan's decision on 2026-12-26: remove the Friheim-only teleporter and
+use the stock rAthena Warper, adapted only for Friheim's locks and costs.
 
-- Main cities.
-- Dungeon entrances only; never interiors, advanced floors or MVP rooms.
-- Common fields on a curated list of heavily used or remote levelling hubs.
-- Account-wide discovery unlock: the first trip is made by normal means; after that the destination stays available.
-- Small zeny cost by distance/level, with cities cheap or free for low levels.
-- No shortcuts to WoE castles, instance interiors, quest-locked maps or unmet access requirements.
+- Towns, the first field map of each field group, the first dungeon map
+  of each dungeon group, and Eden Group HQ.
+- No guild castles, guild dungeons, instances or special areas.
+- Each destination has a required base level. It is usable when either
+  the character meets that level or the account has visited the
+  destination map; either criterion alone is enough.
+- Visit unlocks are account-wide within a realm. Unlocks from the old
+  Friheim-only warper are migrated on first use.
+- Trips cost zeny by category and required level: towns 600-2,000z,
+  fields 400-1,500z, dungeons 900-3,000z, Eden Group HQ 500z.
+- Required levels run 1-140 for towns, 1-175 for fields, 5-175 for
+  dungeons and 1 for Eden Group HQ.
 
 ## Open decisions
 

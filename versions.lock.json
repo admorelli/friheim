@@ -11,7 +11,7 @@
     "server": {
       "repo": "https://github.com/admorelli/friheim-server",
       "branch": "rustnarok",
-      "commit": "5d5d4b2c3b2d303c05a435d959f0bb133e3551f9"
+      "commit": "fd85774506059fda009eab6e1f6f39109a29a31e"
     },
     "launcher": {
       "repo": "https://github.com/admorelli/friheim-launcher",
