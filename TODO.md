@@ -207,3 +207,20 @@ Updated: 2026-12-27
 - [x] One-time game ticket: API POST /api/auth/game-ticket (SHA-256 at rest, account+session+IP bound, 2 min, one active per account), client SSO packet 0x0825 with empty password field, login-server atomic consume + audit, friheim_ticket_only rejects player password/MD5; proven on isolated stack (accept, replay/password/MD5 rejected). See docs/launcher-auth.md.
 - [x] NIST cleanup in fetch-data: archive verified by pinned SHA-256 only, MD5/SHA-1 fields/deps removed, patch manifest 2026-12-25.4 re-signed; Flatpak bundle rebuilt 3,036,752 B SHA-256 2f27202d…9103f and proven inside the sandbox.
 - [ ] Deploy Argon2id + ticket-only to the main stack (backup → schema → patched login-server → friheim_ticket_only → migration flag) before testers; client TLS 1.3 gateway dial before public/relay exposure; production API HTTPS + OAuth apps; Allan GUI test + background choice.
+
+## MuhRO inspiration roadmap (Allan, 2026-12-27)
+
+- [x] Comparison and proposed roadmap in
+  `docs/muhro-inspiration-roadmap.md`: QoL/guidance, economy, events,
+  client and panel patterns worth learning from MuhRO, explicit
+  non-copy list (no code/assets/text; no vote/booster power, stat
+  costume enchants, alt vending or player-set rates), P0–P3 priorities,
+  repo/layer ownership and success measures.
+- [ ] P0: Friheim Hall + Workshop NPC grouping, `@lastwarp`/storage
+  helpers/`@eventinfo`, level-aware guidance card, AH market
+  transparency (last sales, trends, public snapshot API), training
+  dummy/DPS and Build Manager v1.
+- [ ] Allan decides: turbo policy (input buffer + hold-to-repeat vs
+  MuhRO-style turbo/smart-cast), pity refining/grading scope
+  (Swift/Storm only proposed), Happy-Hour bonus inside caps, guild
+  commission rewards, handbook/planner vs instance fill-in priority.
