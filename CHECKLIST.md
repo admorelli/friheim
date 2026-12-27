@@ -42,7 +42,7 @@ Status on 2026-12-25.
 - [x] Server release removed; downloads are client-only
 - [x] friheim-fetch-data tool in the launcher downloads data pinned by manifest+hash (Setup); Friheim patches still to do
 - [ ] Design and implement friheim-ui-sdk
-- [ ] Design and implement Auction House + friheim-market-ui
+- [x] Auction House + friheim-market-ui implemented and deployed (2026-12-27): authoritative server escrow/buy orders/claims/history and graphical windows in game, site panel and launcher; Allan visual/functional confirmation pending
 - [ ] Implement the limited teleporter
 - [ ] Close the economic model: optional payment, credits, caps and tradability
 

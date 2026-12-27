@@ -1,6 +1,6 @@
 # Friheim — TODO
 
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 > Language rule (Allan, 2026-12-25): Friheim product and repos are
 > English-first; translations are generated later from the English
@@ -29,9 +29,9 @@ Updated: 2026-12-25
 
 ## Auction House
 
-- [ ] Design the modern Auction House that replaces alt vending: fixed price, buy orders, one storefront per account, stacks, search and price history.
+- [x] Modern Auction House implemented and deployed on Pure/Swift/Storm (2026-12-27): fixed price, buy orders, one storefront per account, stacks, search, claims and price history, with graphical windows in game, in the site panel and in the launcher. Server remains authoritative; vending/autotrade still to disable after Allan confirms the flow.
 - [ ] Reuse only the useful base of rAthena's legacy Auction System: escrow, expiry and mail delivery.
-- [ ] Define per-account limits, zeny fees, listing duration and rules for account-bound items.
+- [x] Auction House rules implemented: 20 listings per account, 5% fee, 7-day expiry into claims; equipped, bound and expiring items cannot be listed.
 - [ ] Disable vending/autotrade only once the Auction House works.
 - [x] Control panel read-only MVP + Argon2id + SSO-first creation implemented and proven locally (isolated stack :18772/:18773, API tests 18/18, E2E login/migration/SSO/anti-merge, patched login-server compiles with libargon2). See `docs/control-panel.md`.
 - [ ] Deploy Argon2id to the main server in the documented order (backup → panel-schema.sql → patched login-server → FRIHEIM_PANEL_MIGRATE_LEGACY=1) before any tester/public login; plain text still exists on the main DB until then.
