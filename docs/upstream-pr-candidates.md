@@ -58,7 +58,7 @@ Prepared with AI assistance (Muse) and reviewed by the author.
 | 7 | Refresh Cargo.lock to latest compatible versions | kindraywind/rustnarok-client | Lockfile | Minimal | Low–medium (low value) | weak candidate |
 | 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | future (patch does not exist yet; upstream has a dependabot wgpu-31 branch) |
 | 9 | Port launcher GUI from web-view 0.7 to wry/tao (WebKitGTK 4.1) | L1nkZ/rpatchur | Large (ui.rs rewrite) | Medium | Medium | candidate (de-brand first; after #3) |
-| 10 | Key near-magenta map textures at 16-bit precision | kindraywind/rustnarok-client | ~18 lines, 1 file | Minimal | High | candidate (extract from fork commit `4082877`) |
+| 10 | Key near-magenta map textures at 16-bit precision | kindraywind/rustnarok-client | ~18 lines, 1 file | Minimal | High | **open** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638), branch `pr/near-magenta-textures` (`4457336`), opened 2026-12-26 |
 
 ---
 
@@ -277,10 +277,12 @@ Prepared with AI assistance (Muse) and reviewed by the author.
 - **Size/risk:** ~18 lines, one file. Minimal risk; threshold matches
   the 16-bit source format.
 - **Tests:** verified visually in game on the Payon fence texture
-  (2026-12-25); no unit test yet — add one when extracting.
-- **Status:** candidate; extract as a clean branch on upstream `main`
-  (the fork commit itself sits on Friheim history).
-- **Next step:** Allan's approval before preparing/opening.
+  (2026-12-25); `cargo test` passed for the extracted patch.
+- **Status:** **open** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638),
+  branch `pr/near-magenta-textures` (`4457336`) on upstream `main`,
+  opened 2026-12-26 with the AI-assistance disclosure.
+- **Next step:** wait for maintainer review; answer with Allan's
+  approval, keeping the AI-assistance disclosure.
 
 ---
 
