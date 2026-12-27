@@ -20,9 +20,9 @@ clone_or_update() {
 }
 
 mkdir -p tools plugins
-clone_or_update https://github.com/admorelli/friheim-client.git client main 4082877336bd9b4df2282794893195cd0e295fd9
-clone_or_update https://github.com/admorelli/friheim-server.git server rustnarok fd85774506059fda009eab6e1f6f39109a29a31e
-clone_or_update https://github.com/admorelli/friheim-launcher.git launcher master 8849e0ff4451559adfa6a9dfef9d8257f041b661
+clone_or_update https://github.com/admorelli/friheim-client.git client main add3f927c2eebd848dbd78d9c8980451c410f598
+clone_or_update https://github.com/admorelli/friheim-server.git server rustnarok 98e5a36b4ec012ddb285d52cf6e2d39be7f6ae6f
+clone_or_update https://github.com/admorelli/friheim-launcher.git launcher master daa9c6340fc4abf681882e461632ea60993ea741
 clone_or_update https://github.com/admorelli/friheim-translation.git tools/ROenglishRE master df5d70601372d358f4779820b999cc82cac2b961
 clone_or_update https://github.com/admorelli/friheim-tools.git tools/ro-toolkit develop d7e516cd506e6db224c8180b5787dd89ba1b9154
 clone_or_update https://github.com/admorelli/friheim-ui-sdk.git plugins/friheim-ui-sdk main 70dd0cdd5d4737631c0775ed6e08a55406342f25

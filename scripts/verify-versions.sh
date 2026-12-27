@@ -14,9 +14,9 @@ check_commit() {
   echo "OK $dir $actual"
 }
 
-check_commit client 4082877336bd9b4df2282794893195cd0e295fd9
-check_commit server fd85774506059fda009eab6e1f6f39109a29a31e
-check_commit launcher 8849e0ff4451559adfa6a9dfef9d8257f041b661
+check_commit client add3f927c2eebd848dbd78d9c8980451c410f598
+check_commit server 98e5a36b4ec012ddb285d52cf6e2d39be7f6ae6f
+check_commit launcher daa9c6340fc4abf681882e461632ea60993ea741
 check_commit tools/ROenglishRE df5d70601372d358f4779820b999cc82cac2b961
 check_commit tools/ro-toolkit d7e516cd506e6db224c8180b5787dd89ba1b9154
 check_commit plugins/friheim-ui-sdk 70dd0cdd5d4737631c0775ed6e08a55406342f25
