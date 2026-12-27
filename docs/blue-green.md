@@ -74,6 +74,18 @@ gateway container once; that restart is the last disruptive one and
 the script refuses to do it while players are online. The gateway
 certificate (and therefore the client pin) is unchanged.
 
+Native peer draining (rAthena, slice 1, 2026-12-27): each login/char/map
+process also knows its generation and state (`active`/`draining`/`empty`)
+plus its session count, via the optional `peer_handoff_enabled` config
+(off by default upstream; the Friheim entrypoint enables it). After a
+route flip the deploy script writes `draining` to the old generation's
+peer state files: its login/char servers refuse fresh logins, existing
+sessions continue untouched (including returning to character select),
+and each process rewrites `log/peer-<role>-status.txt` once per second.
+The gateway remains the edge — TLS, account tickets, realm routing and
+the splice count that decides when the old container may stop. Moving
+live sessions between peers is a later slice.
+
 Proof: `gateway/blue_green_proof.py` (21 checks: flip without
 restart, generation-bound char/map, account-in-game guard, status
 counts, drain to 0, broken routes file) plus the existing

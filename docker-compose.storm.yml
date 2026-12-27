@@ -30,7 +30,7 @@ services:
       retries: 10
 
   server:
-    image: localhost/friheim-server:warper-churchyard-20261226
+    image: localhost/friheim-server:peer-drain-20261227
     restart: unless-stopped
     depends_on:
       db:

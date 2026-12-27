@@ -12,6 +12,7 @@ PUBLIC_HOST="${PUBLIC_HOST:-127.0.0.1}"
 SERVER_NAME="${SERVER_NAME:-RO Vanilla}"
 INTER_USER="${INTER_USER:-s1}"
 FRIHEIM_PROFILE="${FRIHEIM_PROFILE:-pure}"
+FRIHEIM_PEER_GENERATION="${FRIHEIM_PEER_GENERATION:-1}"
 LOGIN_PORT="${LOGIN_PORT:-6900}"
 CHAR_PORT="${CHAR_PORT:-6121}"
 MAP_PORT="${MAP_PORT:-5121}"
@@ -56,6 +57,10 @@ new_account: no
 use_MD5_passwords: no
 friheim_ticket_only: yes
 login_port: ${LOGIN_PORT}
+peer_handoff_enabled: yes
+peer_generation: ${FRIHEIM_PEER_GENERATION}
+peer_state_file: log/peer-login-state.txt
+peer_status_file: log/peer-login-status.txt
 EOF
 
 # Realm rate profile: pure keeps the committed battle_conf.txt untouched;
@@ -81,6 +86,10 @@ login_port: ${LOGIN_PORT}
 char_ip: ${PUBLIC_HOST}
 char_port: ${CHAR_PORT}
 pincode_enabled: no
+peer_handoff_enabled: yes
+peer_generation: ${FRIHEIM_PEER_GENERATION}
+peer_state_file: log/peer-char-state.txt
+peer_status_file: log/peer-char-status.txt
 EOF
 
 cat > conf/import/map_conf.txt <<EOF
@@ -90,6 +99,10 @@ char_ip: 127.0.0.1
 char_port: ${CHAR_PORT}
 map_ip: ${PUBLIC_HOST}
 map_port: ${MAP_PORT}
+peer_handoff_enabled: yes
+peer_generation: ${FRIHEIM_PEER_GENERATION}
+peer_state_file: log/peer-map-state.txt
+peer_status_file: log/peer-map-status.txt
 EOF
 
 cat > conf/import/web_conf.txt <<EOF

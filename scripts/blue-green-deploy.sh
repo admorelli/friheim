@@ -197,6 +197,20 @@ os.replace(tmp, path)  # atomic: gateway never reads a half file
 PY
 }
 
+peer_set_state() { # container active|draining (best effort: old images
+  # without peer draining simply ignore the state files)
+  podman exec "$1" bash -c \
+    "printf '%s\n' '$2' > log/peer-login-state.txt; \
+     printf '%s\n' '$2' > log/peer-char-state.txt; \
+     printf '%s\n' '$2' > log/peer-map-state.txt" >/dev/null 2>&1 || true
+}
+
+peer_status() { # container -> native peer draining status, if present
+  podman exec "$1" bash -c \
+    'cat log/peer-login-status.txt log/peer-char-status.txt \
+         log/peer-map-status.txt 2>/dev/null' 2>/dev/null || true
+}
+
 old_total() { # realm gen -> gateway splices still on that generation
   python3 - "$STATUS" "$1" "$2" <<'PY'
 import json, sys
@@ -224,6 +238,7 @@ PY
     echo "$realm: no $old_gen backend in routes; nothing to drain"
     return 0
   fi
+  peer_set_state "$old_host" draining
   while :; do
     total="$(old_total "$realm" "$old_gen")"
     echo "$realm: $old_gen ($old_host) splices=$total active=$active"
@@ -285,6 +300,7 @@ cmd_deploy() {
     --restart unless-stopped \
     --network "$network" \
     --env-file "$env_file" \
+    -e FRIHEIM_PEER_GENERATION="$(date +%s)" \
     -v "friheim-$realm-$new_gen-logs:/opt/rathena/log" \
     "$image" >/dev/null
   rm -f "$env_file"
@@ -297,6 +313,12 @@ cmd_deploy() {
   fi
   echo "$realm: $new_host ready; flipping gateway routes to $new_gen"
   flip_routes "$realm" "$new_gen" "$new_host"
+  # Native peer draining: the old generation refuses new logins at the
+  # login/char boundary and reports state/session counts; the gateway
+  # remains the edge (TLS, tickets, realm routing) and its splice
+  # count still decides when the old container may stop.
+  peer_set_state "$old_host" draining
+  peer_set_state "$new_host" active
   sleep 3
   echo "$realm: gateway splices on $active now: $(old_total "$realm" "$active")"
   local compose_file="$ROOT/$(realm_compose_file "$realm")"
@@ -328,6 +350,8 @@ PY
     exit 3
   fi
   flip_routes "$realm" "$old_gen" "$old_host"
+  peer_set_state "$old_host" active
+  peer_set_state "friheim-$realm-$active" draining
   echo "$realm: routes flipped back to $old_gen ($old_host);"
   echo "sessions on $active drain naturally, then: $0 drain $realm"
 }
@@ -340,6 +364,17 @@ cmd_status() {
   echo
   podman ps --format '{{.Names}} {{.Image}} {{.Status}}' \
     | grep -E 'friheim-(gateway|pure|swift|storm)|ro-vanilla_server|friheim-(swift|storm)_server' || true
+  echo "== native peer draining status"
+  local realm gen host
+  for realm in pure swift storm; do
+    for gen in blue green; do
+      host="friheim-$realm-$gen"
+      if podman container exists "$host"; then
+        echo "-- $host"
+        peer_status "$host"
+      fi
+    done
+  done
 }
 
 case "${1:-}" in
