@@ -5,13 +5,13 @@
     "client": {
       "repo": "https://github.com/admorelli/friheim-client",
       "branch": "main",
-      "commit": "add3f927c2eebd848dbd78d9c8980451c410f598",
+      "commit": "93a071d855d1c4121420f68394795c58dbef6fc0",
       "rust_toolchain": "nightly-2026-02-01"
     },
     "server": {
       "repo": "https://github.com/admorelli/friheim-server",
       "branch": "rustnarok",
-      "commit": "98e5a36b4ec012ddb285d52cf6e2d39be7f6ae6f"
+      "commit": "844aef799d01db8038a46f67e434832a4f1b6f9b"
     },
     "launcher": {
       "repo": "https://github.com/admorelli/friheim-launcher",
