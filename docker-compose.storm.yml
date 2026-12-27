@@ -30,7 +30,7 @@ services:
       retries: 10
 
   server:
-    image: localhost/friheim-server:peer-drain-20261227
+    image: localhost/friheim-server:go-commands-20261227
     restart: unless-stopped
     depends_on:
       db:
