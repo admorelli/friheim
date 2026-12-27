@@ -23,6 +23,8 @@ services:
       - ./server/sql-files/web.sql:/docker-entrypoint-initdb.d/03-web.sql:ro
       - ./server/sql-files/roulette_default_data.sql:/docker-entrypoint-initdb.d/04-roulette.sql:ro
       - ./docker/realm-init/05-panel-schema.sql:/docker-entrypoint-initdb.d/05-panel-schema.sql:ro
+      # Hunting missions (Swift/Storm) query the generated mob_db_re table.
+      - ./server/sql-files/mob_db_re.sql:/docker-entrypoint-initdb.d/06-mob-db-re.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -30,7 +32,7 @@ services:
       retries: 10
 
   server:
-    image: localhost/friheim-server:go-commands-20261227
+    image: localhost/friheim-server:stock-activation-20261227
     restart: unless-stopped
     depends_on:
       db:
