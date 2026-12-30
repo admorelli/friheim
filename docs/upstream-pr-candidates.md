@@ -56,9 +56,10 @@ Prepared with AI assistance (Muse) and reviewed by the author.
 | 5 | Document a Setup-hook example for fetching pinned game data | L1nkZ/rpatchur | Small (docs/example) | Minimal | Medium | candidate (generic example only) |
 | 6 | Release packaging: Flatpak/AppImage for Linux, dmg for macOS | kindraywind/rustnarok-client | ~140 lines CI/packaging | Medium (not tested with GRF) | Medium–low | candidate (issue first) |
 | 7 | Refresh Cargo.lock to latest compatible versions | kindraywind/rustnarok-client | Lockfile | Minimal | Low–medium (low value) | weak candidate |
-| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | future (patch does not exist yet; upstream has a dependabot wgpu-31 branch) |
+| 8 | Bump wgpu 30 → 31 (TextureDescriptor field) | kindraywind/rustnarok-client | Small, to do | Medium | Medium | **done upstream** — wgpu 31.0.1 merged upstream 2026-12-29 (PR #1637); integrated into friheim-client 77462b2 |
 | 9 | Port launcher GUI from web-view 0.7 to wry/tao (WebKitGTK 4.1) | L1nkZ/rpatchur | Large (ui.rs rewrite) | Medium | Medium | candidate (de-brand first; after #3) |
-| 10 | Key near-magenta map textures at 16-bit precision | kindraywind/rustnarok-client | ~18 lines, 1 file | Minimal | High | **open** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638), branch `pr/near-magenta-textures` (`4457336`), opened 2026-12-26 |
+| 10 | Key near-magenta map textures at 16-bit precision | kindraywind/rustnarok-client | ~18 lines, 1 file | Minimal | High | **accepted/merged** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638) merged upstream 2026-12-29; integrated back into friheim-client 77462b2 |
+
 
 ---
 
@@ -278,11 +279,9 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   the 16-bit source format.
 - **Tests:** verified visually in game on the Payon fence texture
   (2026-12-25); `cargo test` passed for the extracted patch.
-- **Status:** **open** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638),
-  branch `pr/near-magenta-textures` (`4457336`) on upstream `main`,
-  opened 2026-12-26 with the AI-assistance disclosure.
-- **Next step:** wait for maintainer review; answer with Allan's
-  approval, keeping the AI-assistance disclosure.
+- **Status:** **accepted/merged** — [PR #1638](https://github.com/kindraywind/rustnarok-client/pull/1638)
+  merged into upstream main on 2026-12-29 and integrated back into
+  friheim-client (77462b2, with the upstream wgpu 31 bump).
 
 ---
 
