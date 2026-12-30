@@ -5,7 +5,7 @@
     "client": {
       "repo": "https://github.com/admorelli/friheim-client",
       "branch": "main",
-      "commit": "65f406040b0608877d634db7f61c010378c92afb",
+      "commit": "9ce5ec0405e0d13923e32e87999f9ddb37d715da",
       "rust_toolchain": "nightly-2026-02-01"
     },
     "server": {
