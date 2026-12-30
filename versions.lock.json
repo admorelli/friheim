@@ -5,7 +5,7 @@
     "client": {
       "repo": "https://github.com/admorelli/friheim-client",
       "branch": "main",
-      "commit": "77462b2f75c87d378df856a6bd62599c6e5a593f",
+      "commit": "65f406040b0608877d634db7f61c010378c92afb",
       "rust_toolchain": "nightly-2026-02-01"
     },
     "server": {
@@ -46,13 +46,13 @@
     "site": {
       "repo": "https://github.com/admorelli/friheim-site",
       "branch": "main",
-      "commit": "cb2ea2e63678b8ead423e94eab4df33149f733c9",
+      "commit": "9b9f98c187dd04021f6aa432192ed2e05461d88c",
       "status": "published"
     },
     "api": {
       "repo": "https://github.com/admorelli/friheim-api",
       "branch": "main",
-      "commit": "dbb85f264ea309f49b25a587940a45727dcb2b9a",
+      "commit": "76fd89b8f3717b2364d3120cca66d54652f7985a",
       "status": "published"
     }
   },
