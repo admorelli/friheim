@@ -15,12 +15,12 @@ check_commit() {
 }
 
 check_commit client cbac2683cf276b5397cb847609cfc5fdf4af6da2
-check_commit server 7a4bce18c78a3543f660ebd6de633d21cb6d0c75
-check_commit launcher 796ef401cd2b400730e8bca00cad820d679bdb44
+check_commit server 462f0134e34deb359d4df89d7013fb2bba345bfc
+check_commit launcher 03041dc685fb97c4404142606fb4557f79fe1c5d
 check_commit tools/ROenglishRE df5d70601372d358f4779820b999cc82cac2b961
 check_commit tools/ro-toolkit d7e516cd506e6db224c8180b5787dd89ba1b9154
 check_commit plugins/friheim-ui-sdk 97e078302053d4f8f2e7689f5cc55a838908ac47
-check_commit plugins/friheim-market-ui f649e439373d3732930424666449c4630528ed18
+check_commit plugins/friheim-market-ui cbcdb5a55f5955aa97c87af64f38dd23273f1ca5
 check_commit friheim-assets c6e14e1548d2e028de2ca9ba57ca2c6d0bc435c7
 
 # Pinned game data: iRO Dec-25-2026, PACKETVER 20250402 (versions.lock.json).

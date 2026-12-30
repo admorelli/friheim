@@ -11,12 +11,12 @@
     "server": {
       "repo": "https://github.com/admorelli/friheim-server",
       "branch": "rustnarok",
-      "commit": "7a4bce18c78a3543f660ebd6de633d21cb6d0c75"
+      "commit": "462f0134e34deb359d4df89d7013fb2bba345bfc"
     },
     "launcher": {
       "repo": "https://github.com/admorelli/friheim-launcher",
       "branch": "master",
-      "commit": "796ef401cd2b400730e8bca00cad820d679bdb44"
+      "commit": "03041dc685fb97c4404142606fb4557f79fe1c5d"
     },
     "translation": {
       "repo": "https://github.com/admorelli/friheim-translation",
@@ -36,7 +36,7 @@
     "market_ui": {
       "repo": "https://github.com/admorelli/friheim-market-ui",
       "branch": "main",
-      "commit": "f649e439373d3732930424666449c4630528ed18"
+      "commit": "cbcdb5a55f5955aa97c87af64f38dd23273f1ca5"
     },
     "assets": {
       "repo": "https://github.com/admorelli/friheim-assets",
@@ -46,13 +46,13 @@
     "site": {
       "repo": "https://github.com/admorelli/friheim-site",
       "branch": "main",
-      "commit": "9b9f98c187dd04021f6aa432192ed2e05461d88c",
+      "commit": "b855c74eb99c46efcb214093efb7d2093e91dfbf",
       "status": "published"
     },
     "api": {
       "repo": "https://github.com/admorelli/friheim-api",
       "branch": "main",
-      "commit": "76fd89b8f3717b2364d3120cca66d54652f7985a",
+      "commit": "f6f0cce5877667564375533ca6d1debe42938208",
       "status": "published"
     }
   },
