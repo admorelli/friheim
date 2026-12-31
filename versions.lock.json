@@ -46,13 +46,13 @@
     "site": {
       "repo": "https://github.com/admorelli/friheim-site",
       "branch": "main",
-      "commit": "b855c74eb99c46efcb214093efb7d2093e91dfbf",
+      "commit": "f5f96b96fbce5b4ef822cca419fc739aa5bf15ec",
       "status": "published"
     },
     "api": {
       "repo": "https://github.com/admorelli/friheim-api",
       "branch": "main",
-      "commit": "f6f0cce5877667564375533ca6d1debe42938208",
+      "commit": "9e7f17360a61e44b3a0adf11c5770822339076fd",
       "status": "published"
     }
   },
