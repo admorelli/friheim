@@ -16,7 +16,7 @@
     "launcher": {
       "repo": "https://github.com/admorelli/friheim-launcher",
       "branch": "master",
-      "commit": "9caaa2a244fbddf591fa3afe88ad46984e9d3263"
+      "commit": "852d1aa83e5b4c1099d2c5edcdbf687d84bdf485"
     },
     "translation": {
       "repo": "https://github.com/admorelli/friheim-translation",
