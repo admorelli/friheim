@@ -314,3 +314,16 @@ Prepared with AI assistance (Muse) and reviewed by the author.
   submitting.
 - Acceptance probabilities are estimates from each upstream's
   activity/size, not facts.
+
+## Official rAthena selective cherry-picks (2027-01-01)
+
+Allan approved processing official rAthena code on his PC. From
+`rathena/rathena master` (29 commits past our merge-base), 21 were
+cherry-picked into `friheim-server` (462f0134e..b732bd4df): packet
+length check, captcha/console crash fixes, EXP corrections, skill
+fixes, ZC_UI_ACTION struct, and low-risk script fixes. Intentionally
+skipped: DNSBL move + reference cleanups (gateway is the edge;
+backends only see the gateway IP), CI runner/action updates, GCC CI
+fix, and duplicate-include cleanup. Friheim is therefore 8 commits
+behind official master by decision, not by drift; re-check this list
+before the next selective sync instead of merging wholesale.
