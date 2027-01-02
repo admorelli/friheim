@@ -31,12 +31,12 @@
     "ui_sdk": {
       "repo": "https://github.com/admorelli/friheim-ui-sdk",
       "branch": "main",
-      "commit": "97e078302053d4f8f2e7689f5cc55a838908ac47"
+      "commit": "75a447e2dbd64c3ddf4e58cff809a5b96228011c"
     },
     "market_ui": {
       "repo": "https://github.com/admorelli/friheim-market-ui",
       "branch": "main",
-      "commit": "cbcdb5a55f5955aa97c87af64f38dd23273f1ca5"
+      "commit": "368f020fc4db7d046c85082d35f8713589b98f9e"
     },
     "assets": {
       "repo": "https://github.com/admorelli/friheim-assets",
@@ -46,13 +46,13 @@
     "site": {
       "repo": "https://github.com/admorelli/friheim-site",
       "branch": "main",
-      "commit": "1ccd0f5d01f42113e651a94ff1b04dfff09c0c02",
+      "commit": "04592b7b2f6a727c0f3dd1a1e7d588009495e6f7",
       "status": "published"
     },
     "api": {
       "repo": "https://github.com/admorelli/friheim-api",
       "branch": "main",
-      "commit": "a3a7b981cd41375d84c686658ec94b5f5298cff5",
+      "commit": "7e821f2930462a4c3f4c197b6b6c6063dc140544",
       "status": "published"
     }
   },
